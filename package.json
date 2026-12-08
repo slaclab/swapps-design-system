@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev:docs": "pnpm --filter docs dev",
+    "dev:playground": "pnpm --filter playground dev",
     "build:docs": "pnpm build:controls && pnpm --filter docs build",
     "build:ui": "pnpm --filter @swapps/ui build",
     "build:controls": "pnpm --filter @swapps/controls build",
