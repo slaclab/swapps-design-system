@@ -6,15 +6,11 @@ import {
 } from "@swapps/ui";
 import AppHeaderDemo from "./demos/AppHeaderDemo";
 import AppShellDemo from "./demos/AppShellDemo";
-import ControlsDemo from "./demos/ControlsDemo";
-import ChartsDemo from "./demos/ChartsDemo";
 import "./App.css";
 
 const demos = [
   { id: "app-header", label: "AppHeader", component: AppHeaderDemo },
   { id: "app-shell", label: "AppShell", component: AppShellDemo },
-  { id: "controls", label: "Controls", component: ControlsDemo },
-  { id: "charts", label: "Charts", component: ChartsDemo },
 ] as const;
 
 type DemoId = (typeof demos)[number]["id"];

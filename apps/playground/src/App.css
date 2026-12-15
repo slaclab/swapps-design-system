@@ -1,6 +1,7 @@
 .playground {
   display: flex;
   height: 100vh;
+  padding-top: 3rem;
 }
 
 .playground__sidebar {
