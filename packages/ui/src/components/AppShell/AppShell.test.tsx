@@ -98,6 +98,16 @@ describe("AppShell right panel", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("applies default width to the right panel", () => {
+    const { container } = render(
+      <AppShell appTitle="My App" rightPanel={<div>Properties</div>}>
+        Content
+      </AppShell>
+    );
+    const panel = container.querySelector(".swapps-app-shell__right-panel");
+    expect(panel).toHaveStyle({ width: "256px" });
+  });
+
   it("applies custom width to the right panel", () => {
     const { container } = render(
       <AppShell
@@ -246,6 +256,56 @@ describe("AppShell full layout", () => {
     ).toBeInTheDocument();
     expect(
       container.querySelector(".swapps-app-shell__bottom-panel")
+    ).toBeInTheDocument();
+  });
+});
+
+describe("AppShell accessibility", () => {
+  it("renders a main landmark for the content area", () => {
+    render(<AppShell appTitle="My App">Content</AppShell>);
+    expect(screen.getByRole("main")).toBeInTheDocument();
+    expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
+  });
+
+  it("labels the left panel aside", () => {
+    render(
+      <AppShell appTitle="My App" leftPanel={<div>Nav</div>}>
+        Content
+      </AppShell>
+    );
+    expect(
+      screen.getByRole("complementary", { name: "Left panel" })
+    ).toBeInTheDocument();
+  });
+
+  it("labels the right panel aside", () => {
+    render(
+      <AppShell appTitle="My App" rightPanel={<div>Props</div>}>
+        Content
+      </AppShell>
+    );
+    expect(
+      screen.getByRole("complementary", { name: "Right panel" })
+    ).toBeInTheDocument();
+  });
+
+  it("supports custom panel labels", () => {
+    render(
+      <AppShell
+        appTitle="My App"
+        leftPanel={<div>Nav</div>}
+        leftPanelLabel="Device tree"
+        rightPanel={<div>Props</div>}
+        rightPanelLabel="Inspector"
+      >
+        Content
+      </AppShell>
+    );
+    expect(
+      screen.getByRole("complementary", { name: "Device tree" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("complementary", { name: "Inspector" })
     ).toBeInTheDocument();
   });
 });
