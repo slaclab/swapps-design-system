@@ -1,7 +1,33 @@
+.swapps-header .cds--header__name {
+  overflow: hidden;
+  max-width: 20rem;
+}
+
+.swapps-header .cds--header__name--prefix {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.swapps-header .cds--header__name > span:last-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.swapps-header__nav-wrapper {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .swapps-header__logo {
   display: flex;
   align-items: center;
   padding: 0 0.5rem;
+}
+
+.swapps-header__logo + .cds--header__name {
+  padding-inline-start: 0.25rem;
 }
 
 .swapps-header__logo-img {
@@ -14,13 +40,4 @@
   display: flex;
   align-items: center;
   padding: 0 1rem;
-}
-
-.swapps-header__action-label {
-  font-size: 0.875rem;
-  white-space: nowrap;
-}
-
-.swapps-header__action--primary {
-  font-weight: 600;
 }

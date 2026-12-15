@@ -2,9 +2,7 @@ export { AppHeader } from "./components/AppHeader";
 export type {
   AppHeaderProps,
   NavigationItem,
-  NavItem,
   AdminConfig,
-  ActionItem,
   UtilityConfig,
 } from "./components/AppHeader";
 

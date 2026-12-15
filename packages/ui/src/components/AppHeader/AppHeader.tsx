@@ -1,8 +1,9 @@
-import React, { useMemo, useCallback } from "react";
+import React, { useCallback } from "react";
 import {
   Header,
   HeaderName,
   HeaderNavigation,
+  HeaderMenu,
   HeaderMenuItem,
   HeaderGlobalBar,
   HeaderGlobalAction,
@@ -14,9 +15,9 @@ import {
   Debug,
   Help,
   UserAvatar,
-  Settings,
 } from "@carbon/icons-react";
 import { useSWAPPSBranding, useSWAPPSTheme } from "../../theme";
+import { useNavOverflow } from "./useNavOverflow";
 import "./AppHeader.css";
 
 export interface NavigationItem {
@@ -24,20 +25,10 @@ export interface NavigationItem {
   href: string;
 }
 
-/** @deprecated Use NavigationItem instead */
-export type NavItem = NavigationItem;
-
 export interface AdminConfig {
   label?: string;
   href: string;
   visible?: boolean;
-}
-
-export interface ActionItem {
-  label: string;
-  href?: string;
-  onClick?: () => void;
-  primary?: boolean;
 }
 
 export interface UtilityConfig {
@@ -64,12 +55,8 @@ export interface AppHeaderProps {
   search?: React.ReactNode;
   /** Optional admin link configuration */
   admin?: AdminConfig;
-  /** Application-specific action buttons */
-  actions?: ActionItem[];
   /** Standardized utility controls (theme, bug report, help, account) */
   utilities?: UtilityConfig;
-  /** Custom elements rendered in the global action area after utilities */
-  globalActions?: React.ReactNode;
   /**
    * Component used to render the header's links (`homeHref` and `navigation`) instead of `<a>`,
    * such as a client-side router's link. It receives `href` and `children`, plus Carbon's
@@ -77,10 +64,12 @@ export interface AppHeaderProps {
    */
   linkAs?: React.ElementType;
   /**
-   * Called with the `href` of `admin`, `actions` and `utilities.help` when they're clicked,
+   * Called with the `href` of `admin` and `utilities.help` when they're clicked,
    * for example to navigate with a client-side router. Defaults to a full page load.
    */
   onNavigate?: (href: string) => void;
+  /** Label for the overflow dropdown when navigation items don't fit */
+  overflowLabel?: string;
   /** Accessible label for the overall header landmark */
   "aria-label"?: string;
 }
@@ -98,11 +87,10 @@ export function AppHeader({
   logo,
   search,
   admin,
-  actions = [],
   utilities,
-  globalActions,
   linkAs,
   onNavigate = navigateWithPageLoad,
+  overflowLabel = "More",
   "aria-label": ariaLabel,
 }: AppHeaderProps) {
   const branding = useSWAPPSBranding();
@@ -120,17 +108,9 @@ export function AppHeader({
       />
     ) : undefined);
 
-  const prefix = resolvedOrgName ? `[${resolvedOrgName}]` : undefined;
   const headerLabel =
     ariaLabel ??
     `${resolvedOrgName ? resolvedOrgName + " " : ""}${appTitle}`;
-
-  const wrapperStyle = useMemo<React.CSSProperties | undefined>(() => {
-    if (!branding.primaryColor) return undefined;
-    return {
-      ["--swapps-brand-primary" as string]: branding.primaryColor,
-    };
-  }, [branding.primaryColor]);
 
   const toggleTheme = useCallback(() => {
     setConfig({
@@ -140,130 +120,131 @@ export function AppHeader({
   }, [config, setConfig]);
 
   const showAdmin = admin && admin.visible !== false;
+  const hasHelp =
+    utilities?.help && (utilities.help.onClick || utilities.help.href);
   const hasGlobalBar =
-    showAdmin ||
-    actions.length > 0 ||
     utilities?.themeToggle ||
     utilities?.reportBug ||
-    utilities?.help ||
-    utilities?.account ||
-    globalActions;
+    hasHelp ||
+    utilities?.account;
+
+  const adminChildOffset = showAdmin ? 1 : 0;
+  const { wrapperRef, visibleCount } = useNavOverflow(
+    navigation.length,
+    adminChildOffset
+  );
+
+  const visibleNav = navigation.slice(0, visibleCount);
+  const overflowNav = navigation.slice(visibleCount);
 
   return (
-    <div className="swapps-header-wrapper" style={wrapperStyle}>
-      <Header aria-label={headerLabel} className="swapps-header">
-        <SkipToContent>{skipToContentLabel}</SkipToContent>
+    <Header aria-label={headerLabel} className="swapps-header">
+      <SkipToContent>{skipToContentLabel}</SkipToContent>
 
-        {resolvedLogo && (
-          <div className="swapps-header__logo">{resolvedLogo}</div>
-        )}
+      {resolvedLogo && (
+        <div className="swapps-header__logo">{resolvedLogo}</div>
+      )}
 
-        <HeaderName as={linkAs} href={homeHref} prefix={prefix ?? ""}>
-          {appTitle}
-        </HeaderName>
+      <HeaderName as={linkAs} href={homeHref} prefix={resolvedOrgName}>
+        {appTitle}
+      </HeaderName>
 
-        {search && (
-          <div className="swapps-header__search">{search}</div>
-        )}
+      {search && (
+        <div className="swapps-header__search">{search}</div>
+      )}
 
-        {navigation.length > 0 && (
+      {(navigation.length > 0 || showAdmin) && (
+        <div ref={wrapperRef} className="swapps-header__nav-wrapper">
           <HeaderNavigation aria-label="Main navigation">
-            {navigation.map((item) => (
+            {showAdmin && (
+              <HeaderMenuItem
+                href={admin!.href}
+                onClick={(e: React.MouseEvent) => {
+                  e.preventDefault();
+                  onNavigate(admin!.href);
+                }}
+              >
+                {admin!.label ?? "Admin"}
+              </HeaderMenuItem>
+            )}
+            {visibleNav.map((item) => (
               <HeaderMenuItem key={item.href} as={linkAs} href={item.href}>
                 {item.label}
               </HeaderMenuItem>
             ))}
+            {overflowNav.length > 0 && (
+              <HeaderMenu
+                menuLinkName={overflowLabel}
+                aria-label={overflowLabel}
+              >
+                {overflowNav.map((item) => (
+                  <HeaderMenuItem key={item.href} as={linkAs} href={item.href}>
+                    {item.label}
+                  </HeaderMenuItem>
+                ))}
+              </HeaderMenu>
+            )}
           </HeaderNavigation>
-        )}
+        </div>
+      )}
 
-        {hasGlobalBar && (
-          <HeaderGlobalBar>
-            {showAdmin && (
-              <HeaderGlobalAction
-                aria-label={admin!.label ?? "Admin"}
-                onClick={() => onNavigate(admin!.href)}
-                tooltipAlignment="end"
-              >
-                <Settings size={20} />
-              </HeaderGlobalAction>
-            )}
+      {hasGlobalBar && (
+        <HeaderGlobalBar>
+          {utilities?.themeToggle && (
+            <HeaderGlobalAction
+              aria-label={
+                config.appearance === "light"
+                  ? "Switch to dark mode"
+                  : "Switch to light mode"
+              }
+              onClick={toggleTheme}
+              tooltipAlignment="end"
+            >
+              {config.appearance === "light" ? (
+                <Asleep size={20} />
+              ) : (
+                <Light size={20} />
+              )}
+            </HeaderGlobalAction>
+          )}
 
-            {actions.map((action) => (
-              <HeaderGlobalAction
-                key={action.label}
-                aria-label={action.label}
-                className={
-                  action.primary ? "swapps-header__action--primary" : undefined
-                }
-                onClick={
-                  action.onClick ??
-                  (action.href ? () => onNavigate(action.href!) : undefined)
-                }
-                tooltipAlignment="end"
-              >
-                <span className="swapps-header__action-label">
-                  {action.label}
-                </span>
-              </HeaderGlobalAction>
-            ))}
+          {utilities?.reportBug && (
+            <HeaderGlobalAction
+              aria-label={utilities.reportBug.label ?? "Report a bug"}
+              onClick={utilities.reportBug.onClick}
+              tooltipAlignment="end"
+            >
+              <Debug size={20} />
+            </HeaderGlobalAction>
+          )}
 
-            {utilities?.themeToggle && (
-              <HeaderGlobalAction
-                aria-label={
-                  config.appearance === "light"
-                    ? "Switch to dark mode"
-                    : "Switch to light mode"
-                }
-                onClick={toggleTheme}
-                tooltipAlignment="end"
-              >
-                {config.appearance === "light" ? (
-                  <Asleep size={20} />
-                ) : (
-                  <Light size={20} />
-                )}
-              </HeaderGlobalAction>
-            )}
+          {hasHelp && (
+            <HeaderGlobalAction
+              aria-label={utilities!.help!.label ?? "Help"}
+              onClick={
+                utilities!.help!.onClick ??
+                (utilities!.help!.href
+                  ? () => onNavigate(utilities!.help!.href!)
+                  : undefined)
+              }
+              tooltipAlignment="end"
+            >
+              <Help size={20} />
+            </HeaderGlobalAction>
+          )}
 
-            {utilities?.reportBug && (
-              <HeaderGlobalAction
-                aria-label={utilities.reportBug.label ?? "Report a bug"}
-                onClick={utilities.reportBug.onClick}
-                tooltipAlignment="end"
-              >
-                <Debug size={20} />
-              </HeaderGlobalAction>
-            )}
+          {utilities?.account && (
+            <HeaderGlobalAction
+              aria-label={utilities.account.label ?? "Account"}
+              onClick={utilities.account.onClick}
+              tooltipAlignment="end"
+            >
+              <UserAvatar size={20} />
+            </HeaderGlobalAction>
+          )}
 
-            {utilities?.help && (
-              <HeaderGlobalAction
-                aria-label={utilities.help.label ?? "Help"}
-                onClick={
-                  utilities.help.onClick ??
-                  (utilities.help.href
-                    ? () => onNavigate(utilities.help!.href!)
-                    : undefined)
-                }
-                tooltipAlignment="end"
-              >
-                <Help size={20} />
-              </HeaderGlobalAction>
-            )}
-
-            {utilities?.account && (
-              <HeaderGlobalAction
-                aria-label={utilities.account.label ?? "Account"}
-                onClick={utilities.account.onClick}
-                tooltipAlignment="end"
-              >
-                <UserAvatar size={20} />
-              </HeaderGlobalAction>
-            )}
-
-            {globalActions}
-          </HeaderGlobalBar>
-        )}
-      </Header>
-    </div>
+        </HeaderGlobalBar>
+      )}
+    </Header>
   );
 }
