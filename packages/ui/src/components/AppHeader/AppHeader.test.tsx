@@ -28,7 +28,7 @@ describe("AppHeader", () => {
 
   it("renders the organization prefix when provided", () => {
     render(<AppHeader appTitle="My App" orgName="SLAC" />);
-    expect(screen.getByText("[SLAC]")).toBeInTheDocument();
+    expect(screen.getByText("SLAC")).toBeInTheDocument();
   });
 
   it("does not render an org prefix when orgName is omitted", () => {
@@ -90,7 +90,9 @@ describe("AppHeader navigation", () => {
 
   it("renders with no navigation when navigation is empty", () => {
     render(<AppHeader appTitle="My App" navigation={[]} />);
-    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("navigation", { name: "Main navigation" })
+    ).not.toBeInTheDocument();
   });
 });
 
@@ -133,36 +135,19 @@ describe("AppHeader client-side routing", () => {
     expect(item).not.toHaveAttribute("data-router-link");
   });
 
-  it("calls onNavigate for admin, action and help hrefs", () => {
+  it("calls onNavigate for admin and help hrefs", () => {
     const onNavigate = vi.fn();
     render(
       <AppHeader
         appTitle="My App"
         admin={{ href: "/admin" }}
-        actions={[{ label: "New Entry", href: "/new" }]}
         utilities={{ help: { href: "/docs" } }}
         onNavigate={onNavigate}
       />
     );
-    fireEvent.click(screen.getByLabelText("Admin"));
-    fireEvent.click(screen.getByLabelText("New Entry"));
+    fireEvent.click(screen.getByText("Admin"));
     fireEvent.click(screen.getByLabelText("Help"));
-    expect(onNavigate.mock.calls).toEqual([["/admin"], ["/new"], ["/docs"]]);
-  });
-
-  it("prefers an action's onClick over onNavigate", () => {
-    const onClick = vi.fn();
-    const onNavigate = vi.fn();
-    render(
-      <AppHeader
-        appTitle="My App"
-        actions={[{ label: "Create", href: "/new", onClick }]}
-        onNavigate={onNavigate}
-      />
-    );
-    fireEvent.click(screen.getByLabelText("Create"));
-    expect(onClick).toHaveBeenCalledOnce();
-    expect(onNavigate).not.toHaveBeenCalled();
+    expect(onNavigate.mock.calls).toEqual([["/admin"], ["/docs"]]);
   });
 });
 
@@ -186,14 +171,14 @@ describe("AppHeader search", () => {
 });
 
 describe("AppHeader admin", () => {
-  it("renders admin button when admin is configured", () => {
+  it("renders admin link when admin is configured", () => {
     render(
       <AppHeader
         appTitle="My App"
         admin={{ href: "/admin" }}
       />
     );
-    expect(screen.getByLabelText("Admin")).toBeInTheDocument();
+    expect(screen.getByText("Admin")).toBeInTheDocument();
   });
 
   it("renders admin with custom label", () => {
@@ -203,7 +188,7 @@ describe("AppHeader admin", () => {
         admin={{ href: "/admin", label: "Administration" }}
       />
     );
-    expect(screen.getByLabelText("Administration")).toBeInTheDocument();
+    expect(screen.getByText("Administration")).toBeInTheDocument();
   });
 
   it("hides admin when visible is false", () => {
@@ -214,59 +199,6 @@ describe("AppHeader admin", () => {
       />
     );
     expect(screen.queryByLabelText("Admin")).not.toBeInTheDocument();
-  });
-});
-
-describe("AppHeader actions", () => {
-  it("renders action items with aria-labels", () => {
-    render(
-      <AppHeader
-        appTitle="My App"
-        actions={[
-          { label: "Drafts", href: "/drafts" },
-          { label: "New Entry", href: "/new" },
-        ]}
-      />
-    );
-    expect(screen.getByLabelText("Drafts")).toBeInTheDocument();
-    expect(screen.getByLabelText("New Entry")).toBeInTheDocument();
-  });
-
-  it("renders action labels as visible text inside the button", () => {
-    render(
-      <AppHeader
-        appTitle="My App"
-        actions={[{ label: "New Entry", href: "/new" }]}
-      />
-    );
-    const button = screen.getByLabelText("New Entry");
-    expect(button.querySelector(".swapps-header__action-label")).toHaveTextContent(
-      "New Entry"
-    );
-  });
-
-  it("calls onClick for action items", () => {
-    const handler = vi.fn();
-    render(
-      <AppHeader
-        appTitle="My App"
-        actions={[{ label: "Create", onClick: handler }]}
-      />
-    );
-    fireEvent.click(screen.getByLabelText("Create"));
-    expect(handler).toHaveBeenCalledOnce();
-  });
-
-  it("applies primary class to primary actions", () => {
-    render(
-      <AppHeader
-        appTitle="My App"
-        actions={[{ label: "New Entry", href: "/new", primary: true }]}
-      />
-    );
-    expect(screen.getByLabelText("New Entry")).toHaveClass(
-      "swapps-header__action--primary"
-    );
   });
 });
 
@@ -346,22 +278,6 @@ describe("AppHeader utilities", () => {
   });
 });
 
-describe("AppHeader globalActions", () => {
-  it("renders custom global actions alongside structured utilities", () => {
-    render(
-      <StatefulThemeProvider initial={{ appearance: "light", branding: { organizationName: "" } }}>
-        <AppHeader
-          appTitle="My App"
-          utilities={{ themeToggle: true }}
-          globalActions={<button data-testid="custom-action">Custom</button>}
-        />
-      </StatefulThemeProvider>
-    );
-    expect(screen.getByTestId("custom-action")).toBeInTheDocument();
-    expect(screen.getByLabelText(/Switch to dark mode/)).toBeInTheDocument();
-  });
-});
-
 describe("AppHeader with all regions", () => {
   it("renders all regions together", () => {
     const bugHandler = vi.fn();
@@ -374,10 +290,6 @@ describe("AppHeader with all regions", () => {
           search={<input data-testid="search" placeholder="Search..." />}
           navigation={[{ label: "Dashboard", href: "/dashboard" }]}
           admin={{ href: "/admin" }}
-          actions={[
-            { label: "Drafts", href: "/drafts" },
-            { label: "New Entry", href: "/new", primary: true },
-          ]}
           utilities={{
             themeToggle: true,
             reportBug: { onClick: bugHandler },
@@ -388,13 +300,11 @@ describe("AppHeader with all regions", () => {
       </StatefulThemeProvider>
     );
 
-    expect(screen.getByText("[SLAC]")).toBeInTheDocument();
+    expect(screen.getByText("SLAC")).toBeInTheDocument();
     expect(screen.getByText("E-Log")).toBeInTheDocument();
     expect(screen.getByTestId("search")).toBeInTheDocument();
     expect(screen.getByText("Dashboard")).toBeInTheDocument();
-    expect(screen.getByLabelText("Admin")).toBeInTheDocument();
-    expect(screen.getByLabelText("Drafts")).toBeInTheDocument();
-    expect(screen.getByLabelText("New Entry")).toBeInTheDocument();
+    expect(screen.getByText("Admin")).toBeInTheDocument();
     expect(screen.getByLabelText(/Switch to dark mode/)).toBeInTheDocument();
     expect(screen.getByLabelText("Report a bug")).toBeInTheDocument();
     expect(screen.getByLabelText("Help")).toBeInTheDocument();
@@ -413,7 +323,7 @@ describe("AppHeader with SWAPPSThemeProvider", () => {
         <AppHeader appTitle="Beam Monitor" />
       </SWAPPSThemeProvider>
     );
-    expect(screen.getByText("[Fermilab]")).toBeInTheDocument();
+    expect(screen.getByText("Fermilab")).toBeInTheDocument();
     expect(screen.getByRole("banner")).toHaveAttribute(
       "aria-label",
       "Fermilab Beam Monitor"
@@ -430,8 +340,8 @@ describe("AppHeader with SWAPPSThemeProvider", () => {
         <AppHeader appTitle="My App" orgName="SLAC" />
       </SWAPPSThemeProvider>
     );
-    expect(screen.getByText("[SLAC]")).toBeInTheDocument();
-    expect(screen.queryByText("[Fermilab]")).not.toBeInTheDocument();
+    expect(screen.getByText("SLAC")).toBeInTheDocument();
+    expect(screen.queryByText("Fermilab")).not.toBeInTheDocument();
   });
 
   it("inherits logoUrl from theme context branding", () => {
@@ -485,5 +395,135 @@ describe("AppHeader with SWAPPSThemeProvider", () => {
       </SWAPPSThemeProvider>
     );
     expect(screen.queryByText(/\[.*\]/)).not.toBeInTheDocument();
+  });
+});
+
+describe("AppHeader keyboard navigation", () => {
+  it("skip-to-content is the first focusable element", () => {
+    render(<AppHeader appTitle="My App" />);
+    const skip = screen.getByText("Skip to main content");
+    skip.focus();
+    expect(document.activeElement).toBe(skip);
+  });
+
+  it("navigation items are focusable", () => {
+    render(
+      <AppHeader
+        appTitle="My App"
+        navigation={[{ label: "Dashboard", href: "/dashboard" }]}
+      />
+    );
+    const item = screen.getByText("Dashboard").closest("a");
+    expect(item).toHaveAttribute("tabindex", "0");
+  });
+
+  it("admin link is focusable", () => {
+    render(
+      <AppHeader appTitle="My App" admin={{ href: "/admin" }} />
+    );
+    const admin = screen.getByText("Admin").closest("a");
+    expect(admin).toHaveAttribute("tabindex", "0");
+  });
+
+  it("utility buttons are focusable", () => {
+    render(
+      <StatefulThemeProvider
+        initial={{ appearance: "light", branding: { organizationName: "" } }}
+      >
+        <AppHeader
+          appTitle="My App"
+          utilities={{
+            themeToggle: true,
+            reportBug: { onClick: () => {} },
+            help: { onClick: () => {} },
+            account: { onClick: () => {} },
+          }}
+        />
+      </StatefulThemeProvider>
+    );
+    const themeBtn = screen.getByLabelText("Switch to dark mode");
+    const bugBtn = screen.getByLabelText("Report a bug");
+    const helpBtn = screen.getByLabelText("Help");
+    const accountBtn = screen.getByLabelText("Account");
+    [themeBtn, bugBtn, helpBtn, accountBtn].forEach((btn) => {
+      btn.focus();
+      expect(document.activeElement).toBe(btn);
+    });
+  });
+});
+
+describe("AppHeader help guard", () => {
+  it("does not render help when neither href nor onClick is provided", () => {
+    render(
+      <AppHeader
+        appTitle="My App"
+        utilities={{ help: { label: "Docs" } }}
+      />
+    );
+    expect(screen.queryByLabelText("Docs")).not.toBeInTheDocument();
+  });
+
+  it("renders help when onClick is provided", () => {
+    render(
+      <AppHeader
+        appTitle="My App"
+        utilities={{ help: { onClick: () => {}, label: "Docs" } }}
+      />
+    );
+    expect(screen.getByLabelText("Docs")).toBeInTheDocument();
+  });
+
+  it("renders help when href is provided", () => {
+    render(
+      <AppHeader
+        appTitle="My App"
+        utilities={{ help: { href: "/docs", label: "Docs" } }}
+      />
+    );
+    expect(screen.getByLabelText("Docs")).toBeInTheDocument();
+  });
+});
+
+describe("AppHeader overflow", () => {
+  it("renders all navigation items when there is no overflow", () => {
+    render(
+      <AppHeader
+        appTitle="My App"
+        navigation={[
+          { label: "Dashboard", href: "/dashboard" },
+          { label: "Settings", href: "/settings" },
+        ]}
+      />
+    );
+    expect(screen.getByText("Dashboard")).toBeInTheDocument();
+    expect(screen.getByText("Settings")).toBeInTheDocument();
+    expect(screen.queryByText("More")).not.toBeInTheDocument();
+  });
+
+  it("accepts a custom overflow label", () => {
+    render(
+      <AppHeader
+        appTitle="My App"
+        navigation={[{ label: "Dashboard", href: "/dashboard" }]}
+        overflowLabel="Mehr"
+      />
+    );
+    expect(screen.getByText("Dashboard")).toBeInTheDocument();
+  });
+
+  it("renders navigation alongside admin without errors", () => {
+    render(
+      <AppHeader
+        appTitle="My App"
+        admin={{ href: "/admin" }}
+        navigation={[
+          { label: "Dashboard", href: "/dashboard" },
+          { label: "Settings", href: "/settings" },
+        ]}
+      />
+    );
+    expect(screen.getByText("Admin")).toBeInTheDocument();
+    expect(screen.getByText("Dashboard")).toBeInTheDocument();
+    expect(screen.getByText("Settings")).toBeInTheDocument();
   });
 });

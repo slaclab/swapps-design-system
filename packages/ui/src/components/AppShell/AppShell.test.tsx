@@ -15,7 +15,7 @@ describe("AppShell", () => {
         Content
       </AppShell>
     );
-    expect(screen.getByText("[SLAC]")).toBeInTheDocument();
+    expect(screen.getByText("SLAC")).toBeInTheDocument();
   });
 
   it("renders children in the content area", () => {
@@ -201,7 +201,7 @@ describe("AppShell header props forwarding", () => {
         headerProps={{
           linkAs: RouterLink,
           onNavigate,
-          actions: [{ label: "New Entry", href: "/new" }],
+          admin: { href: "/admin" },
         }}
       >
         Content
@@ -210,8 +210,8 @@ describe("AppShell header props forwarding", () => {
     expect(screen.getByRole("link", { name: "Data" })).toHaveAttribute(
       "data-router-link"
     );
-    fireEvent.click(screen.getByLabelText("New Entry"));
-    expect(onNavigate).toHaveBeenCalledWith("/new");
+    fireEvent.click(screen.getByText("Admin"));
+    expect(onNavigate).toHaveBeenCalledWith("/admin");
   });
 });
 
@@ -232,7 +232,7 @@ describe("AppShell full layout", () => {
         Canvas
       </AppShell>
     );
-    expect(screen.getByText("[SLAC]")).toBeInTheDocument();
+    expect(screen.getByText("SLAC")).toBeInTheDocument();
     expect(screen.getByText("Screen Builder")).toBeInTheDocument();
     expect(screen.getByText("Assets")).toBeInTheDocument();
     expect(screen.getByText("Inspector")).toBeInTheDocument();
