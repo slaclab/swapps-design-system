@@ -64,12 +64,14 @@ function App() {
 |---|---|---|---|
 | `appTitle` | `string` | **required** | Application title displayed in the header |
 | `orgName` | `string` | — | Organization name (e.g., "SLAC") |
-| `navigation` | `NavigationItem[]` | `[]` | Navigation links in the header bar |
-| `headerProps` | `Partial<AppHeaderProps>` | — | Additional AppHeader configuration (logo, search, utilities, `linkAs`/`onNavigate` for [client-side routing](/docs/components/general-ui/app-header#client-side-routing), etc.) |
+| `navigation` | `NavigationItem[]` | — | Navigation links in the header bar (passed through to AppHeader, which defaults to `[]`) |
+| `headerProps` | `Omit<AppHeaderProps, "orgName" \| "appTitle" \| "navigation">` | — | Additional AppHeader configuration (logo, search, utilities, `linkAs`/`onNavigate` for [client-side routing](/docs/components/general-ui/app-header#client-side-routing), etc.) |
 | `leftPanel` | `ReactNode` | — | Content rendered in the left side panel |
 | `leftPanelWidth` | `number` | `256` | Width of the left panel in pixels |
+| `leftPanelLabel` | `string` | `"Left panel"` | Accessible label for the left panel landmark |
 | `rightPanel` | `ReactNode` | — | Content rendered in the right side panel |
 | `rightPanelWidth` | `number` | `256` | Width of the right panel in pixels |
+| `rightPanelLabel` | `string` | `"Right panel"` | Accessible label for the right panel landmark |
 | `bottomPanel` | `ReactNode` | — | Content rendered in the bottom panel |
 | `bottomPanelHeight` | `number` | `200` | Height of the bottom panel in pixels |
 | `children` | `ReactNode` | **required** | Main content area |
