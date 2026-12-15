@@ -5,7 +5,7 @@
   "license": "BSD-3-Clause",
   "repository": {
     "type": "git",
-    "url": "https://github.com/slaclab/swapps-design-system.git",
+    "url": "git+https://github.com/slaclab/swapps-design-system.git",
     "directory": "packages/ui"
   },
   "homepage": "https://slaclab.github.io/swapps-design-system/",
