@@ -563,6 +563,11 @@ a.swapps-component-card--planned:hover {
   color: var(--ifm-color-emphasis-600);
 }
 
+.swapps-component-card__badge--preview {
+  background: #edf5ff;
+  color: #0043ce;
+}
+
 .swapps-component-card__badge--carbon {
   background: #e0e0e0;
   color: #393939;
@@ -571,6 +576,11 @@ a.swapps-component-card--planned:hover {
 [data-theme="dark"] .swapps-component-card__badge--available {
   background: #044317;
   color: #6fdc8c;
+}
+
+[data-theme="dark"] .swapps-component-card__badge--preview {
+  background: #001d6c;
+  color: #a6c8ff;
 }
 
 [data-theme="dark"] .swapps-component-card__badge--carbon {
