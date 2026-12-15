@@ -1,6 +1,6 @@
-import React, { useState, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { AppHeader, isValidHexColor, meetsWCAG_AA } from "@swapps/ui";
-import type { SWAPPSThemeConfig, BrandingConfig, Appearance } from "@swapps/ui";
+import type { SWAPPSThemeConfig, BrandingConfig } from "@swapps/ui";
 import { usePreviewConfig } from "../contexts/PreviewConfigContext";
 import ComponentPreview from "./preview/ComponentPreview";
 
@@ -326,7 +326,7 @@ export default function ThemeConfigurator() {
         <ComponentPreview label="AppHeader Preview" category="ui">
           <AppHeader
             appTitle="Example Application"
-            navItems={[
+            navigation={[
               { label: "Dashboard", href: "#" },
               { label: "Data", href: "#" },
               { label: "Settings", href: "#" },

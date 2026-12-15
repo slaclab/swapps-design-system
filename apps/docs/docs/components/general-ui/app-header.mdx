@@ -29,19 +29,19 @@ The header is organized into three primary regions, rendered left to right.
 |---|---|
 | Organization prefix | Displays the laboratory or organization name (e.g., **SLAC**). Inherited from the theme provider or set explicitly via `orgName`. |
 | Application title | The application's name (e.g., **E-Log**). Always required. |
+| Logo | Optional icon or image rendered before the title. Falls back to `branding.logoUrl` from the theme provider. |
 | Search | Optional application-wide search functionality, passed as a React node. |
 
-The organization prefix and application title are displayed together using Carbon's `HeaderName` component. The prefix appears in brackets (e.g., `[SLAC]`).
+The organization prefix and application title are displayed together using Carbon's `HeaderName` component. The prefix appears in normal weight followed by the bold application title.
 
-### 2. Application navigation and actions — Center/Right
+### 2. Navigation — Center
 
 | Element | Description |
 |---|---|
-| Navigation | Optional horizontal navigation links (e.g., Dashboard, Data, Settings). |
-| Admin | Optional navigation to an administrative interface, shown only when configured and `visible` is not `false`. |
-| Application actions | Optional, application-specific actions such as **Drafts** or **New Entry**. Configured by the consuming application, not hardcoded. |
+| Navigation | Optional horizontal navigation links (e.g., Dashboard, Data, Settings). Items that overflow the available space collapse into a "More" dropdown. |
+| Admin | Optional text link to an administrative interface, rendered as a navigation item. Shown only when configured and `visible` is not `false`. |
 
-### 3. Global utilities — Right
+### 3. Utility icons — Right
 
 Common application utilities are positioned on the right side of the header:
 
@@ -50,7 +50,7 @@ Common application utilities are positioned on the right side of the header:
 | Theme toggle | Switch between light and dark appearance. Built into the component — automatically toggles the theme context when enabled. |
 | Report bug | Open a bug-reporting form or configured issue tracker. |
 | Help / Documentation | Open application documentation or a help resource. |
-| Account | Display account information and available user actions. |
+| Account | Display account information or open an account menu. |
 
 Utilities only appear when configured. Each renders as a Carbon `HeaderGlobalAction` icon button with an accessible label and tooltip.
 
@@ -101,7 +101,6 @@ function App() {
         branding: {
           organizationName: 'SLAC',
           logoUrl: '/slac-logo.svg',
-          primaryColor: '#8c1515',
         },
       }}
     >
@@ -113,7 +112,7 @@ function App() {
 
 ### Full configuration
 
-This example shows all three header regions populated, matching the E-Log application pattern:
+This example shows all header regions populated, matching the E-Log application pattern:
 
 ```tsx
 import { AppHeader } from '@swapps/ui';
@@ -137,9 +136,10 @@ function App() {
         href: "/admin",
         visible: canAccessAdmin,
       }}
-      actions={[
-        { label: "Drafts", href: "/drafts" },
-        { label: "New Entry", href: "/new", primary: true },
+      navigation={[
+        { label: 'Dashboard', href: '/dashboard' },
+        { label: 'Data', href: '/data' },
+        { label: 'Settings', href: '/settings' },
       ]}
       utilities={{
         themeToggle: true,
@@ -156,22 +156,25 @@ function App() {
 `canAccessAdmin` must come from actual authorization state. Permissions must be enforced server-side — the `visible` flag only controls whether the link appears in the UI.
 :::
 
+:::note
+The header uses `position: fixed` and sits at the top of the viewport. If you use `AppHeader` without `AppShell`, add `padding-top: 3rem` to your content container to prevent it from rendering behind the header.
+:::
+
 ## Props
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `appTitle` | `string` | **(required)** | Application title displayed in the header. |
 | `orgName` | `string` | — | Organization or laboratory name, shown as a prefix. Falls back to `SWAPPSThemeProvider` branding. |
-| `navigation` | `NavigationItem[]` | `[]` | Horizontal navigation links in the header bar. |
+| `navigation` | `NavigationItem[]` | `[]` | Horizontal navigation links. Items that overflow collapse into a "More" dropdown. |
 | `homeHref` | `string` | `"/"` | URL for the header title link. |
 | `logo` | `ReactNode` | — | Optional logo element before the header name. Falls back to theme `logoUrl`. |
 | `search` | `ReactNode` | — | Optional search element rendered after the application title. |
-| `admin` | `AdminConfig` | — | Optional admin link configuration. See below. |
-| `actions` | `ActionItem[]` | `[]` | Application-specific action buttons in the global bar. |
-| `utilities` | `UtilityConfig` | — | Standardized utility controls (theme, bug, help, account). See below. |
-| `globalActions` | `ReactNode` | — | Custom elements rendered after utilities for cases not covered by the structured props. |
+| `admin` | `AdminConfig` | — | Optional admin link rendered as a navigation item. See below. |
+| `utilities` | `UtilityConfig` | — | Standardized utility icon controls (theme, bug, help, account). See below. |
 | `linkAs` | `ElementType` | `"a"` | Component that renders the title and navigation links, such as a router's link. See [Client-side routing](#client-side-routing). |
-| `onNavigate` | `(href: string) => void` | Full page load | Called with the `href` of `admin`, `actions` and `utilities.help` when clicked. See [Client-side routing](#client-side-routing). |
+| `onNavigate` | `(href: string) => void` | Full page load | Called with the `href` of `admin` and `utilities.help` when clicked. See [Client-side routing](#client-side-routing). |
+| `overflowLabel` | `string` | `"More"` | Label for the navigation overflow dropdown menu. Use for internationalization. |
 | `skipToContentLabel` | `string` | `"Skip to main content"` | Accessible label for the skip link. |
 | `aria-label` | `string` | Auto-generated | Accessible label for the header landmark. |
 
@@ -194,17 +197,6 @@ interface AdminConfig {
 }
 ```
 
-### ActionItem
-
-```ts
-interface ActionItem {
-  label: string;
-  href?: string;
-  onClick?: () => void;
-  primary?: boolean;     // Applies emphasis styling
-}
-```
-
 ### UtilityConfig
 
 ```ts
@@ -221,7 +213,7 @@ interface UtilityConfig {
 By default the header's links are plain `<a href>` elements and the `href`-based buttons set `window.location.href`, so every click loads a new page. Single-page apps should pass their router to the header so navigation stays client-side:
 
 - **`linkAs`** renders the title (`homeHref`) and `navigation` links with your router's link component, using Carbon's `as` prop. The component receives `href` and `children`, plus Carbon's `className`, `ref`, `tabIndex` and `aria-current`, and must pass them on to the `<a>` it renders.
-- **`onNavigate`** receives the `href` of `admin`, `actions` and `utilities.help` when they're clicked. These are buttons, so they can't use `linkAs`. An action's own `onClick` still takes precedence.
+- **`onNavigate`** receives the `href` of `admin` and `utilities.help` when they're clicked. These are buttons, so they can't use `linkAs`.
 
 `href` values are passed to your link component unchanged, so with a router they should be router paths (for example `/models`). The router adds its base path. Without `linkAs`, they're used as-is in `<a href>`.
 
@@ -249,15 +241,12 @@ function Header() {
       appTitle="Experiment Tracker"
       homeHref="/"
       navigation={[{ label: 'Experiments', href: '/experiments' }]}
-      actions={[{ label: 'New Entry', href: '/new', primary: true }]}
       linkAs={RouterLink}
       onNavigate={(href) => navigate({ to: href })}
     />
   );
 }
 ```
-
-`Link` preloads routes on hover when the router has `defaultPreload: 'intent'`. It also sets `aria-current="page"` and an `active` class on the link for the current route, or on any route below it unless you pass `activeOptions={{ exact: true }}`.
 
 ### React Router
 
@@ -280,20 +269,20 @@ function Header() {
 
 ## Customization
 
-Applications configure the header with their own organization name, application title, logo, navigation, actions, and available utilities.
+Applications configure the header with their own organization name, application title, logo, navigation, and available utilities.
 
 ### Lab branding
 
-Lab branding affects application identity and designated brand accents, not functional or semantic status colors. The header inherits light/dark appearance from the shared application theme.
+Lab branding affects application identity, not functional or semantic status colors. The header inherits light/dark appearance from the shared application theme.
 
 ### Prop vs. context priority
 
 Explicit props always take precedence over theme context values:
 
 ```tsx
-<SWAPPSThemeProvider config={{ branding: { organizationName: 'Fermilab' } }}>
+<SWAPPSThemeProvider config={{ appearance: 'light', branding: { organizationName: 'Fermilab' } }}>
   <AppHeader orgName="SLAC" appTitle="My App" />
-  {/* Displays [SLAC], not [Fermilab] */}
+  {/* Displays "SLAC", not "Fermilab" */}
 </SWAPPSThemeProvider>
 ```
 
@@ -301,14 +290,17 @@ Explicit props always take precedence over theme context values:
 
 The header standardizes **where** the bug-reporting and documentation buttons appear, but each consuming application decides **where those buttons lead**. For example, E-Log can link its bug icon to its own issue-report form, while another SWAPPS application links to a different issue tracker.
 
-This standardizes the user experience without making unrelated applications share the same business logic.
+## Navigation overflow
+
+When the header has more navigation items than can fit in the available horizontal space, the overflow items automatically collapse into a "More" dropdown menu. This uses Carbon's `HeaderMenu` component and measures available width dynamically via a `ResizeObserver`.
+
+The overflow behavior is automatic — no configuration needed. As the viewport narrows, items move into the dropdown. As it widens, they return to the horizontal bar.
 
 ## Design principles
 
 - Maintain a consistent header structure across applications.
 - Keep organization identity and application identity clearly distinguishable.
 - Place persistent application identity on the left and utilities on the right.
-- Provide application-specific actions without disrupting common utility placement.
 - Avoid displaying unavailable features or unauthorized navigation.
 - Keep the header responsive and keyboard accessible.
 - Use Carbon's established UI Shell patterns wherever possible.
@@ -320,7 +312,7 @@ This standardizes the user experience without making unrelated applications shar
 - Navigation renders in a `<nav>` element with an accessible label.
 - All navigation items and utility buttons are keyboard-accessible.
 - Utility icons include accessible labels and tooltips via Carbon's `HeaderGlobalAction`.
-- Brand color contrast is validated when configured through the theme system.
+- The "More" overflow menu supports keyboard navigation: Enter/Space opens, Escape closes, Tab moves between items.
 
 ## Built on Carbon
 
@@ -329,16 +321,16 @@ This standardizes the user experience without making unrelated applications shar
 - `Header`
 - `HeaderName`
 - `HeaderNavigation`
+- `HeaderMenu`
 - `HeaderMenuItem`
 - `HeaderGlobalBar`
 - `HeaderGlobalAction`
 - `SkipToContent`
 
-Utility icons are from `@carbon/icons-react`: `Light`, `Asleep`, `Debug`, `Help`, `UserAvatar`, and `Settings`.
+Utility icons are from `@carbon/icons-react`: `Light`, `Asleep`, `Debug`, `Help`, and `UserAvatar`.
 
 ## Known limitations
 
-- **Mobile responsiveness** — The header does not yet include a hamburger menu for mobile viewports. This is planned.
 - **Active nav state** — Navigation items indicate the active page only when `linkAs` is a router link that sets `aria-current="page"` (see [Client-side routing](#client-side-routing)). With plain anchors there's no active state.
 - **Sub-menus** — Dropdown sub-navigation is not yet supported.
 - **Header panels** — Expandable right-side panels (e.g., for notifications or account details) are not yet implemented.
