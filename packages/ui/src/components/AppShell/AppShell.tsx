@@ -17,10 +17,14 @@ export interface AppShellProps {
   leftPanel?: React.ReactNode;
   /** Width of the left panel in pixels */
   leftPanelWidth?: number;
+  /** Accessible label for the left panel landmark */
+  leftPanelLabel?: string;
   /** Content rendered in the right side panel */
   rightPanel?: React.ReactNode;
   /** Width of the right panel in pixels */
   rightPanelWidth?: number;
+  /** Accessible label for the right panel landmark */
+  rightPanelLabel?: string;
   /** Content rendered in the bottom panel */
   bottomPanel?: React.ReactNode;
   /** Height of the bottom panel in pixels */
@@ -42,8 +46,10 @@ export function AppShell({
   headerProps,
   leftPanel,
   leftPanelWidth = DEFAULT_SIDE_PANEL_WIDTH,
+  leftPanelLabel = "Left panel",
   rightPanel,
   rightPanelWidth = DEFAULT_SIDE_PANEL_WIDTH,
+  rightPanelLabel = "Right panel",
   bottomPanel,
   bottomPanelHeight = DEFAULT_BOTTOM_PANEL_HEIGHT,
   children,
@@ -65,13 +71,16 @@ export function AppShell({
         {leftPanel && (
           <aside
             className="swapps-app-shell__left-panel"
+            aria-label={leftPanelLabel}
             style={{ width: leftPanelWidth }}
           >
             {leftPanel}
           </aside>
         )}
         <div className="swapps-app-shell__main">
-          <div className="swapps-app-shell__content">{children}</div>
+          <main id="main-content" className="swapps-app-shell__content">
+            {children}
+          </main>
           {bottomPanel && (
             <div
               className="swapps-app-shell__bottom-panel"
@@ -84,6 +93,7 @@ export function AppShell({
         {rightPanel && (
           <aside
             className="swapps-app-shell__right-panel"
+            aria-label={rightPanelLabel}
             style={{ width: rightPanelWidth }}
           >
             {rightPanel}

@@ -1,4 +1,3 @@
-import React from "react";
 import { AppHeader } from "@swapps/ui";
 import { Search } from "@carbon/react";
 
@@ -14,7 +13,6 @@ interface AppHeaderRendererProps {
   showNav?: boolean;
   showSearch?: boolean;
   showAdmin?: boolean;
-  showActions?: boolean;
   showThemeToggle?: boolean;
   showBugReport?: boolean;
   showHelp?: boolean;
@@ -27,7 +25,6 @@ export default function AppHeaderRenderer({
   showNav = false,
   showSearch = true,
   showAdmin = true,
-  showActions = true,
   showThemeToggle = true,
   showBugReport = true,
   showHelp = true,
@@ -51,14 +48,6 @@ export default function AppHeaderRenderer({
         ) : undefined
       }
       admin={showAdmin ? { href: "#admin", label: "Admin" } : undefined}
-      actions={
-        showActions
-          ? [
-              { label: "Drafts", href: "#drafts" },
-              { label: "New Entry", href: "#new", primary: true },
-            ]
-          : []
-      }
       utilities={{
         themeToggle: showThemeToggle,
         reportBug: showBugReport

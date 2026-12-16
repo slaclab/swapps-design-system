@@ -7,6 +7,17 @@ title: Changelog
 
 ## Unreleased
 
+### Added
+
+- **Client-side routing for `AppHeader`**:
+  - `linkAs` renders the title and navigation links with a router's link component (through Carbon's `as` prop).
+  - `onNavigate` handles `admin` and `utilities.help` hrefs.
+  - Both are forwarded by `AppShell` through `headerProps`.
+  - Router links that set `aria-current="page"` now give navigation items Carbon's active style.
+- **Navigation overflow** — When navigation items exceed the available header width, overflow items automatically collapse into a "More" dropdown using Carbon's `HeaderMenu`.
+- **Title truncation** — Long organization names and application titles truncate with ellipsis instead of wrapping.
+- **Component playground** — Vite + React development app at `apps/playground` for testing components in isolation.
+
 ### Changed
 
 - **`@swapps/charts` requires ECharts 6** (peer `echarts@^6.0.0`, `echarts-for-react@^3.0.4`).
@@ -18,6 +29,15 @@ title: Changelog
   - TypeScript 6.0 in every package (it was 5.9 in the packages).
 - **pnpm 12 and Node.js 22.12+** are now required to develop the design system (tsup 9, Vitest 5 and jsdom 31 need Node 22). CI runs Node 24.
   - `pnpm-workspace.yaml` lists which dependency install scripts may run. The IBM telemetry scripts stay off, as they were under pnpm 10.
+- **Organization prefix** no longer renders in brackets. It now displays as plain text in normal weight (matching Carbon's `HeaderName` convention).
+- **Admin** is now rendered as a navigation text link instead of a gear icon in the utility bar.
+
+### Removed
+
+- **`actions` prop** — Removed from `AppHeader`. Text-label action buttons in the header global bar were not a Carbon pattern. App-specific actions belong in page content.
+- **`globalActions` prop** — Removed from `AppHeader`. The catch-all slot for arbitrary elements in the utility bar is no longer supported.
+- **`NavItem` type** — Removed the deprecated alias. Use `NavigationItem` instead.
+- **Hamburger menu / SideNav** — Removed in favor of the inline "More" overflow dropdown, which avoids conflicts with `AppShell`'s left panel.
 
 ### Fixed
 
@@ -29,6 +49,7 @@ title: Changelog
   - The root `build` now includes charts.
 - **The docs site's Theme Configurator** passed a `navItems` prop that doesn't exist, and the site didn't load the `@swapps/ui` stylesheet.
 - **Package status pages** listed `AppShell` and the theme provider as planned, though they ship, and `@swapps/controls` and `@swapps/charts` as planned, though they are usable. Those two are now marked Preview: functional, but without test coverage, not yet published to npm, and still subject to change. Affected pages: Choose Your Components, Components overview, Roadmap, Carbon Components.
+- **Quick Start** used a `navItems` prop that doesn't exist. It now uses `navigation`.
 
 ## 0.1.0 — Initial foundation
 
@@ -36,7 +57,7 @@ title: Changelog
 
 - **Monorepo** — pnpm workspace with `apps/docs` and `packages/ui`.
 - **Documentation website** — Docusaurus 3 with custom homepage, navigation, and content structure.
-- **`AppHeader` component** — Configurable application header built on Carbon's UI Shell. Supports `orgName`, `appTitle`, `navItems`, `logo`, and accessible labeling.
+- **`AppHeader` component** — Configurable application header built on Carbon's UI Shell. Supports `orgName`, `appTitle`, `navigation`, `logo`, and accessible labeling.
 - **Interactive playground** — Live AppHeader preview in the documentation with configurable props.
 - **Component tests** — Vitest + React Testing Library tests for AppHeader.
 - **CI pipeline** — GitHub Actions workflow for typecheck, test, and build validation.

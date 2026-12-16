@@ -1,6 +1,6 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
-import { describe, it, expect } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, it, expect, vi } from "vitest";
 import { AppShell } from "./AppShell";
 
 describe("AppShell", () => {
@@ -15,7 +15,7 @@ describe("AppShell", () => {
         Content
       </AppShell>
     );
-    expect(screen.getByText("[SLAC]")).toBeInTheDocument();
+    expect(screen.getByText("SLAC")).toBeInTheDocument();
   });
 
   it("renders children in the content area", () => {
@@ -96,6 +96,16 @@ describe("AppShell right panel", () => {
     expect(
       container.querySelector(".swapps-app-shell__right-panel")
     ).not.toBeInTheDocument();
+  });
+
+  it("applies default width to the right panel", () => {
+    const { container } = render(
+      <AppShell appTitle="My App" rightPanel={<div>Properties</div>}>
+        Content
+      </AppShell>
+    );
+    const panel = container.querySelector(".swapps-app-shell__right-panel");
+    expect(panel).toHaveStyle({ width: "256px" });
   });
 
   it("applies custom width to the right panel", () => {
@@ -185,6 +195,34 @@ describe("AppShell header props forwarding", () => {
     );
     expect(screen.getByPlaceholderText("Search...")).toBeInTheDocument();
   });
+
+  it("forwards linkAs and onNavigate to AppHeader", () => {
+    const RouterLink = React.forwardRef<
+      HTMLAnchorElement,
+      React.AnchorHTMLAttributes<HTMLAnchorElement>
+    >(function RouterLink(props, ref) {
+      return <a ref={ref} data-router-link="" {...props} />;
+    });
+    const onNavigate = vi.fn();
+    render(
+      <AppShell
+        appTitle="My App"
+        navigation={[{ label: "Data", href: "/data" }]}
+        headerProps={{
+          linkAs: RouterLink,
+          onNavigate,
+          admin: { href: "/admin" },
+        }}
+      >
+        Content
+      </AppShell>
+    );
+    expect(screen.getByRole("link", { name: "Data" })).toHaveAttribute(
+      "data-router-link"
+    );
+    fireEvent.click(screen.getByText("Admin"));
+    expect(onNavigate).toHaveBeenCalledWith("/admin");
+  });
 });
 
 describe("AppShell full layout", () => {
@@ -204,7 +242,7 @@ describe("AppShell full layout", () => {
         Canvas
       </AppShell>
     );
-    expect(screen.getByText("[SLAC]")).toBeInTheDocument();
+    expect(screen.getByText("SLAC")).toBeInTheDocument();
     expect(screen.getByText("Screen Builder")).toBeInTheDocument();
     expect(screen.getByText("Assets")).toBeInTheDocument();
     expect(screen.getByText("Inspector")).toBeInTheDocument();
@@ -218,6 +256,56 @@ describe("AppShell full layout", () => {
     ).toBeInTheDocument();
     expect(
       container.querySelector(".swapps-app-shell__bottom-panel")
+    ).toBeInTheDocument();
+  });
+});
+
+describe("AppShell accessibility", () => {
+  it("renders a main landmark for the content area", () => {
+    render(<AppShell appTitle="My App">Content</AppShell>);
+    expect(screen.getByRole("main")).toBeInTheDocument();
+    expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
+  });
+
+  it("labels the left panel aside", () => {
+    render(
+      <AppShell appTitle="My App" leftPanel={<div>Nav</div>}>
+        Content
+      </AppShell>
+    );
+    expect(
+      screen.getByRole("complementary", { name: "Left panel" })
+    ).toBeInTheDocument();
+  });
+
+  it("labels the right panel aside", () => {
+    render(
+      <AppShell appTitle="My App" rightPanel={<div>Props</div>}>
+        Content
+      </AppShell>
+    );
+    expect(
+      screen.getByRole("complementary", { name: "Right panel" })
+    ).toBeInTheDocument();
+  });
+
+  it("supports custom panel labels", () => {
+    render(
+      <AppShell
+        appTitle="My App"
+        leftPanel={<div>Nav</div>}
+        leftPanelLabel="Device tree"
+        rightPanel={<div>Props</div>}
+        rightPanelLabel="Inspector"
+      >
+        Content
+      </AppShell>
+    );
+    expect(
+      screen.getByRole("complementary", { name: "Device tree" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("complementary", { name: "Inspector" })
     ).toBeInTheDocument();
   });
 });

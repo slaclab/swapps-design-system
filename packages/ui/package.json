@@ -1,8 +1,14 @@
 {
   "name": "@swapps/ui",
   "version": "0.1.0",
-  "private": true,
-  "description": "SWAPPS Design System \u2014 Reusable React components built on IBM Carbon",
+  "description": "SWAPPS Design System — Reusable React components built on IBM Carbon",
+  "license": "BSD-3-Clause",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/slaclab/swapps-design-system.git",
+    "directory": "packages/ui"
+  },
+  "homepage": "https://slaclab.github.io/swapps-design-system/",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
