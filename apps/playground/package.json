@@ -9,22 +9,22 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@carbon/icons-react": "^11.90.0",
-    "@carbon/react": "^1.118.0",
+    "@carbon/icons-react": "^11.93.0",
+    "@carbon/react": "^1.122.1",
     "@swapps/charts": "workspace:*",
     "@swapps/controls": "workspace:*",
     "@swapps/ui": "workspace:*",
-    "echarts": "^5.5.0",
-    "echarts-for-react": "^3.0.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "echarts": "^6.1.0",
+    "echarts-for-react": "^3.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@types/react": "^18.3.0",
-    "@types/react-dom": "^18.3.0",
-    "@vitejs/plugin-react": "^4.3.4",
-    "sass": "^1.86.0",
-    "typescript": "~5.7.0",
-    "vite": "^6.0.0"
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "sass": "^1.109.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.3"
   }
 }
