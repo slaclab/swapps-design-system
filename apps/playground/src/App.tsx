@@ -1,16 +1,37 @@
 import { useState } from "react";
 import {
   SWAPPSThemeProvider,
+  AppHeader,
   DEFAULT_THEME_CONFIG,
   type SWAPPSThemeConfig,
 } from "@swapps/ui";
 import AppHeaderDemo from "./demos/AppHeaderDemo";
 import AppShellDemo from "./demos/AppShellDemo";
+import PVLabelDemo from "./demos/PVLabelDemo";
+import ByteIndicatorDemo from "./demos/ByteIndicatorDemo";
+import ScaleIndicatorDemo from "./demos/ScaleIndicatorDemo";
+import MultiStateIndicatorDemo from "./demos/MultiStateIndicatorDemo";
+import PVSymbolDemo from "./demos/PVSymbolDemo";
+import AnalogGaugeDemo from "./demos/AnalogGaugeDemo";
+import ImageViewerDemo from "./demos/ImageViewerDemo";
+import PVTableDemo from "./demos/PVTableDemo";
+import EmbeddedDisplayDemo from "./demos/EmbeddedDisplayDemo";
+import TemplateRepeaterDemo from "./demos/TemplateRepeaterDemo";
 import "./App.css";
 
 const demos = [
   { id: "app-header", label: "AppHeader", component: AppHeaderDemo },
   { id: "app-shell", label: "AppShell", component: AppShellDemo },
+  { id: "pv-label", label: "PVLabel", component: PVLabelDemo },
+  { id: "byte-indicator", label: "ByteIndicator", component: ByteIndicatorDemo },
+  { id: "scale-indicator", label: "ScaleIndicator", component: ScaleIndicatorDemo },
+  { id: "multi-state-indicator", label: "MultiStateIndicator", component: MultiStateIndicatorDemo },
+  { id: "pv-symbol", label: "PVSymbol", component: PVSymbolDemo },
+  { id: "analog-gauge", label: "AnalogGauge", component: AnalogGaugeDemo },
+  { id: "image-viewer", label: "ImageViewer", component: ImageViewerDemo },
+  { id: "pv-table", label: "PVTable", component: PVTableDemo },
+  { id: "embedded-display", label: "EmbeddedDisplay", component: EmbeddedDisplayDemo },
+  { id: "template-repeater", label: "TemplateRepeater", component: TemplateRepeaterDemo },
 ] as const;
 
 type DemoId = (typeof demos)[number]["id"];
@@ -25,6 +46,11 @@ export default function App() {
 
   return (
     <SWAPPSThemeProvider config={themeConfig} onConfigChange={setThemeConfig}>
+      <AppHeader
+        orgName="SWAPPS"
+        appTitle="Playground"
+        utilities={{ themeToggle: true }}
+      />
       <div className="playground">
         <nav className="playground__sidebar">
           <h2>Components</h2>
