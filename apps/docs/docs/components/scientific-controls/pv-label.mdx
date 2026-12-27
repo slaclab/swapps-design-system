@@ -7,7 +7,9 @@ import PVLabelPlayground from '@site/src/components/playgrounds/PVLabelPlaygroun
 
 # PVLabel
 
-Displays a process variable value with units, precision formatting, and alarm-severity coloring. The primary readback widget for showing scalar PV values in a control system display.
+Displays a process variable value with units and precision formatting. The primary readback widget for showing scalar PV values in a control system display.
+
+Following High Performance HMI (HPHMI) design principles, text always renders in a consistent neutral color. Alarm severity is conveyed through a dedicated indicator icon adjacent to the value — never by recoloring the data text.
 
 Inspired by [PyDMLabel](https://slaclab.github.io/pydm/widgets/label.html).
 
@@ -55,19 +57,26 @@ PVLabel supports several numeric formatting modes:
 | `binary` | `0b1101` | Bit patterns |
 | `string` | `Running` | Enum or string PVs |
 
-## Alarm behavior
+## Alarm indication
 
-The label text color changes based on alarm severity:
+Alarm severity is shown via a small colored indicator icon to the left of the value. Text color never changes — this follows HPHMI best practices where data readability is preserved regardless of alarm state.
 
-| Severity | Behavior |
-|---|---|
-| `none` | Default text color |
-| `minor` | Yellow/amber text |
-| `major` | Red text |
-| `invalid` | Magenta/purple text |
-| `disconnected` | Greyed out, displays last known value or `---` |
+| Severity | Indicator | Behavior |
+|---|---|---|
+| `none` | Hidden (green when revealed) | Value displayed normally; space reserved for indicator |
+| `minor` | Yellow/amber pip | Value displayed normally |
+| `warning` | Orange pip | Value displayed normally |
+| `major` | Red pip | Value displayed normally |
+| `invalid` | Purple pip | Value displayed normally |
+| `disconnected` | Grey pip | Displays `---`, reduced opacity |
 
-When `connected` is `false`, the component displays a disconnected state regardless of the last known value.
+The indicator always occupies space regardless of alarm state, preventing layout shift when alarms activate. When severity is `none`, the indicator is hidden but can be revealed (e.g., via a keyboard modifier) to show which values have alarm monitoring configured.
+
+When `connected` is `false`, the component displays `---` and reduces opacity to visually indicate loss of connection.
+
+### Design rationale
+
+Color-coding text for alarm states is a common anti-pattern in control system interfaces. It reduces readability, creates accessibility issues for color-impaired operators, and fails under degraded display conditions. By separating alarm indication into a dedicated icon, the value text remains consistently legible at all times.
 
 ## Props
 
@@ -77,7 +86,7 @@ When `connected` is `false`, the component displays a disconnected state regardl
 | `units` | `string` | — | Engineering units displayed after the value. |
 | `precision` | `number` | `3` | Number of decimal places for numeric values. |
 | `format` | `DisplayFormat` | `'default'` | Numeric display format. See table above. |
-| `alarmSeverity` | `AlarmSeverity` | `'none'` | Current alarm state. Drives text color. |
+| `alarmSeverity` | `AlarmSeverity` | `'none'` | Current alarm state. Drives alarm indicator. |
 | `connected` | `boolean` | `true` | Whether the PV connection is active. |
 | `showUnits` | `boolean` | `true` | Whether to display the units string. |
 | `className` | `string` | — | Additional CSS class. |
@@ -90,16 +99,17 @@ type DisplayFormat = 'default' | 'exponential' | 'engineering' | 'hex' | 'binary
 
 ## Accessibility
 
-- Renders as an inline text element with `role="status"` so screen readers announce value changes.
-- Alarm severity is conveyed through `aria-label` in addition to color, not color alone.
-- Disconnected state includes an `aria-live="polite"` announcement.
+- Renders as an inline element with `role="status"` so screen readers announce value changes.
+- Alarm severity is conveyed through `aria-label` text — the visual indicator icon is hidden from assistive technology with `aria-hidden`.
+- Disconnected state is announced via `aria-live="polite"`.
+- Text never relies on color alone to convey information.
 
 ## PyDM equivalent
 
 Replaces `PyDMLabel`. Key differences:
 
 - Formatting is controlled via the `format` prop rather than a format string.
-- Alarm colors come from the SWAPPS alarm token system, not hardcoded Qt colors.
+- Alarm indication uses a dedicated icon rather than colored text, following HPHMI guidelines.
 - Units are displayed inline rather than in a separate label widget.
 
 ## Related

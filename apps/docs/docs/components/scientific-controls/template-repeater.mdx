@@ -84,10 +84,7 @@ import { PVLabel, ScaleIndicator } from '@swapps/controls';
 
 ## Performance
 
-TemplateRepeater renders all items by default. For large lists (100+ items), it supports:
-
-- **Virtualization** — Set `virtualize` to only render items in the viewport. Requires a fixed `itemHeight`.
-- **Keyed updates** — Provide `keyExtractor` so React can efficiently reconcile when items are added, removed, or reordered.
+TemplateRepeater renders all items in the DOM. For efficient reconciliation when items are added, removed, or reordered, provide a `keyExtractor` function. The default falls back to `item.id` if present, then to the array index.
 
 ## Accessibility
 

@@ -76,14 +76,19 @@ The gauge renders as an SVG with the following elements:
 | `tickCount` | `number` | `5` | Number of major tick labels. |
 | `thresholds` | `ThresholdConfig` | — | Alarm threshold boundaries (same as ScaleIndicator). |
 | `animateNeedle` | `boolean` | `true` | Animate needle transitions. Respects `prefers-reduced-motion`. |
-| `alarmSeverity` | `AlarmSeverity` | `'none'` | Current alarm state. Drives needle and border color. |
+| `alarmSeverity` | `AlarmSeverity` | `'none'` | Current alarm state. Drives alarm indicator icon. |
 | `connected` | `boolean` | `true` | Whether the PV connection is active. |
 | `className` | `string` | — | Additional CSS class. |
+
+## Alarm indication
+
+Following HPHMI design principles, the needle and value text always use the default color. Alarm severity is shown via a dedicated indicator icon adjacent to the gauge — not by recoloring the needle or text. Threshold arcs show fixed operating limits, not the current alarm state.
 
 ## Accessibility
 
 - Uses `role="meter"` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax`.
-- Value and units are exposed as accessible text.
+- Alarm severity and disconnected state are included in `aria-label`.
+- The alarm indicator icon is hidden from assistive technology with `aria-hidden`.
 - Needle animation respects `prefers-reduced-motion`.
 
 ## Design considerations

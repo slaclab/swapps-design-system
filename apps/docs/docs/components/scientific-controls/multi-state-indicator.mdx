@@ -73,7 +73,7 @@ The indicator can render as different shapes to distinguish categories of status
 | `shape` | `'rectangle' \| 'circle' \| 'badge'` | `'rectangle'` | Indicator shape. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Indicator size. |
 | `showLabel` | `boolean` | `true` | Display the state label next to the indicator. |
-| `alarmSeverity` | `AlarmSeverity` | `'none'` | Alarm state. Adds a severity border around the indicator. |
+| `alarmSeverity` | `AlarmSeverity` | `'none'` | Alarm state. Drives alarm indicator icon. |
 | `connected` | `boolean` | `true` | Whether the PV connection is active. |
 | `className` | `string` | — | Additional CSS class. |
 
@@ -87,6 +87,19 @@ interface StateDefinition {
   icon?: React.ReactNode;
 }
 ```
+
+## Alarm indication
+
+Following HPHMI design principles, alarm severity is shown via a dedicated indicator icon adjacent to the state indicator — not by adding a colored border. The state indicator color always represents the state data, never the alarm state.
+
+| Severity | Indicator | Behavior |
+|---|---|---|
+| `none` | Hidden (green when revealed) | State displayed normally; space reserved for indicator |
+| `minor` | Yellow/amber pip | State displayed normally |
+| `warning` | Orange pip | State displayed normally |
+| `major` | Red pip | State displayed normally |
+| `invalid` | Purple pip | State displayed normally |
+| `disconnected` | Grey pip | Indicator grey, reduced opacity |
 
 ## Unmatched values
 
@@ -103,6 +116,7 @@ If the current `value` does not match any entry in `states`, the indicator rende
 Replaces `PyDMMultiStateIndicator`. Key differences:
 
 - States are defined as a prop array instead of a designer-configured map.
+- Alarm indication uses a dedicated icon rather than colored borders, following HPHMI guidelines.
 - Supports shape variants (`circle`, `badge`) for different layout contexts.
 - Unknown/unmatched values display gracefully instead of showing a blank indicator.
 

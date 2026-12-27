@@ -46,11 +46,20 @@ ByteIndicator renders as a flex container of individual bit cells. The `orientat
 
 Bit ordering follows MSB-first by default (bit 0 on the right for horizontal, bit 0 at the bottom for vertical). Set `bitOrder="lsb"` to reverse.
 
-## Alarm behavior
+## Alarm indication
 
-When `alarmSeverity` is set, the container border reflects the alarm state. Individual bit colors are not overridden by the alarm — only the surrounding indicator frame changes.
+Following HPHMI design principles, alarm severity is shown via a dedicated indicator icon adjacent to the bit cells — not by changing the container border or bit colors. The bit on/off colors always represent data state, never alarm state.
 
-When `connected` is `false`, all bits render in the disconnected color.
+| Severity | Indicator | Behavior |
+|---|---|---|
+| `none` | Hidden (green when revealed) | Bits displayed normally; space reserved for indicator |
+| `minor` | Yellow/amber pip | Bits displayed normally |
+| `warning` | Orange pip | Bits displayed normally |
+| `major` | Red pip | Bits displayed normally |
+| `invalid` | Purple pip | Bits displayed normally |
+| `disconnected` | Grey pip | All bits grey, reduced opacity |
+
+When `connected` is `false`, all bits render in the disconnected color and opacity is reduced.
 
 ## Props
 
@@ -63,7 +72,7 @@ When `connected` is `false`, all bits render in the disconnected color.
 | `bitOrder` | `'msb' \| 'lsb'` | `'msb'` | Whether the most or least significant bit appears first. |
 | `onColor` | `string` | `'#24a148'` | Color for a bit that is 1. |
 | `offColor` | `string` | `'#525252'` | Color for a bit that is 0. |
-| `alarmSeverity` | `AlarmSeverity` | `'none'` | Alarm state for the container border. |
+| `alarmSeverity` | `AlarmSeverity` | `'none'` | Alarm state. Drives alarm indicator icon. |
 | `connected` | `boolean` | `true` | Whether the PV connection is active. |
 | `className` | `string` | — | Additional CSS class. |
 
@@ -79,7 +88,7 @@ Replaces `PyDMByteIndicator`. Key differences:
 
 - Supports both horizontal and vertical layout via a prop rather than requiring a separate widget configuration.
 - Bit labels are passed as a prop array rather than configured through a designer dialog.
-- Colors use CSS custom properties and respect the Carbon theme.
+- Alarm indication uses a dedicated icon rather than border coloring, following HPHMI guidelines.
 
 ## Related
 

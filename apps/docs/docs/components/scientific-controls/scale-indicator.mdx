@@ -61,7 +61,7 @@ When `thresholds` are provided, the gauge background renders colored bands:
 | `high` to `hihi` | Minor alarm (yellow) | Above normal |
 | Above `hihi` | Major alarm (red) | Far above operating range |
 
-Threshold bands are visual indicators. The actual alarm state is still determined by the `alarmSeverity` prop from the control system.
+Threshold bands are visual indicators of operating limits. The actual alarm state is determined by the `alarmSeverity` prop from the control system and shown via a dedicated alarm indicator icon — the bar fill color never changes for alarm state, following HPHMI design principles.
 
 ## Props
 
@@ -76,8 +76,8 @@ Threshold bands are visual indicators. The actual alarm state is still determine
 | `showTicks` | `boolean` | `true` | Display tick marks along the scale. |
 | `tickCount` | `number` | `5` | Number of labeled ticks along the scale. |
 | `thresholds` | `ThresholdConfig` | — | Alarm threshold boundaries. See below. |
-| `fillColor` | `string` | — | Override the bar fill color. Defaults to the alarm-severity color. |
-| `alarmSeverity` | `AlarmSeverity` | `'none'` | Current alarm state. Drives bar and border color. |
+| `fillColor` | `string` | `'#0f62fe'` | Override the bar fill color. |
+| `alarmSeverity` | `AlarmSeverity` | `'none'` | Current alarm state. Drives alarm indicator icon. |
 | `connected` | `boolean` | `true` | Whether the PV connection is active. |
 | `className` | `string` | — | Additional CSS class. |
 
@@ -102,8 +102,8 @@ interface ThresholdConfig {
 
 Replaces `PyDMScaleIndicator`. Key differences:
 
+- Alarm indication uses a dedicated icon rather than changing bar color, following HPHMI guidelines.
 - Threshold colors derive from the SWAPPS alarm token system.
-- Tick formatting uses the shared display format utilities.
 - Supports both horizontal and vertical via a prop.
 
 ## Related

@@ -62,7 +62,7 @@ PVSymbol supports two approaches:
 | `width` | `number \| string` | `48` | Symbol display width. |
 | `height` | `number \| string` | `48` | Symbol display height. |
 | `rotation` | `number` | `0` | Rotation in degrees. Useful for orienting schematic components. |
-| `alarmSeverity` | `AlarmSeverity` | `'none'` | Alarm state. Adds a colored border or overlay. |
+| `alarmSeverity` | `AlarmSeverity` | `'none'` | Alarm state. Drives alarm indicator icon. |
 | `connected` | `boolean` | `true` | Whether the PV connection is active. |
 | `children` | `ReactNode` | — | Inline SVG element for fill-based state changes. |
 | `className` | `string` | — | Additional CSS class. |
@@ -78,10 +78,15 @@ interface SymbolDefinition {
 }
 ```
 
+## Alarm indication
+
+Following HPHMI design principles, alarm severity is shown via a dedicated indicator icon adjacent to the symbol — not by adding a colored border. The symbol's visual appearance always represents the state data, never the alarm state.
+
 ## Accessibility
 
 - Renders with `role="img"` and an `aria-label` from the matched state's `label`.
-- State changes trigger `aria-live="polite"` announcements.
+- Alarm severity and disconnected state are included in `aria-label`.
+- The alarm indicator icon is hidden from assistive technology with `aria-hidden`.
 - Not conveyed by visual appearance alone — labels provide equivalent information.
 
 ## PyDM equivalent
@@ -89,6 +94,7 @@ interface SymbolDefinition {
 Replaces `PyDMSymbol`. Key differences:
 
 - Supports both file-swapping and fill-based approaches in a single component.
+- Alarm indication uses a dedicated icon rather than colored borders, following HPHMI guidelines.
 - SVG files are referenced by URL rather than embedded in a `.ui` file.
 - Rotation is a prop rather than a separate transform configuration.
 

@@ -80,7 +80,7 @@ Custom color maps can be provided as a 256-entry RGB array.
 | `enableROI` | `boolean` | `false` | Allow click-and-drag to select a region of interest. |
 | `onROISelect` | `(roi: ROI) => void` | — | Callback when a region is selected. |
 | `maxFps` | `number` | `30` | Frame rate cap for live-updating images. |
-| `alarmSeverity` | `AlarmSeverity` | `'none'` | Alarm state. Adds a severity border. |
+| `alarmSeverity` | `AlarmSeverity` | `'none'` | Alarm state. Drives alarm indicator icon. |
 | `connected` | `boolean` | `true` | Whether the PV connection is active. |
 | `className` | `string` | — | Additional CSS class. |
 
@@ -99,11 +99,15 @@ interface ROI {
 
 ImageViewer uses a Canvas element for performance. A 2048×2048 image at 10 Hz requires efficient rendering — DOM-based approaches are not viable at this data volume. The canvas is styled to fit its container and maintains aspect ratio.
 
+## Alarm indication
+
+Following HPHMI design principles, alarm severity is shown via a dedicated indicator icon overlaid on the image — not by adding a colored border. The image display is never altered by alarm state.
+
 ## Accessibility
 
-- The canvas includes a text fallback describing the image dimensions and current intensity range.
-- Zoom and ROI interactions are keyboard-accessible.
-- Alarm state is conveyed via a border and ARIA attributes.
+- The canvas includes a text fallback describing the image dimensions.
+- Alarm severity and disconnected state are included in `aria-label`.
+- The alarm indicator icon is hidden from assistive technology with `aria-hidden`.
 
 ## PyDM equivalent
 
