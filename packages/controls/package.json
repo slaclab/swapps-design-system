@@ -1,8 +1,14 @@
 {
   "name": "@swapps/controls",
   "version": "0.1.0",
-  "private": true,
   "description": "SWAPPS Design System — Scientific control widgets for accelerator interfaces",
+  "license": "BSD-3-Clause",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/slaclab/swapps-design-system.git",
+    "directory": "packages/controls"
+  },
+  "homepage": "https://slaclab.github.io/swapps-design-system/",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -30,8 +36,11 @@
     "react-dom": "^18.0.0 || ^19.0.0"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "jsdom": "^26.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tsup": "^8.5.0",
