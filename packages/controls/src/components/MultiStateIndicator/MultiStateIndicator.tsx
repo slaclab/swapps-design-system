@@ -1,6 +1,6 @@
 import React from "react";
-import type { AlarmSeverity } from "../../types/alarm";
-import { ALARM_BORDER_COLORS } from "../../types/alarm";
+import type { BaseWidgetProps } from "../../types/alarm";
+import { ALARM_COLORS } from "../../types/alarm";
 
 export interface StateDefinition {
   value: number | string;
@@ -9,15 +9,12 @@ export interface StateDefinition {
   icon?: React.ReactNode;
 }
 
-export interface MultiStateIndicatorProps {
+export interface MultiStateIndicatorProps extends BaseWidgetProps {
   value: number | string;
   states: StateDefinition[];
   shape?: "rectangle" | "circle" | "badge";
   size?: "sm" | "md" | "lg";
   showLabel?: boolean;
-  alarmSeverity?: AlarmSeverity;
-  connected?: boolean;
-  className?: string;
 }
 
 const SIZE_MAP = {
@@ -25,6 +22,30 @@ const SIZE_MAP = {
   md: { width: 36, height: 36, fontSize: 13, padding: "4px 10px" },
   lg: { width: 48, height: 48, fontSize: 15, padding: "6px 14px" },
 } as const;
+
+const ALARM_OK_COLOR = "#24a148";
+const ALARM_ICON_SIZE = "0.6em";
+
+function AlarmIndicator({ severity }: { severity: string }) {
+  const active = severity !== "none";
+  const color = active
+    ? ALARM_COLORS[severity as keyof typeof ALARM_COLORS]
+    : ALARM_OK_COLOR;
+
+  return (
+    <svg
+      className="swapps-multi-state-indicator__alarm"
+      aria-hidden="true"
+      width={ALARM_ICON_SIZE}
+      height={ALARM_ICON_SIZE}
+      viewBox="0 0 10 10"
+      style={{ flexShrink: 0, opacity: active ? 1 : 0 }}
+      data-active={active}
+    >
+      <circle cx="5" cy="5" r="5" fill={color} />
+    </svg>
+  );
+}
 
 export function MultiStateIndicator({
   value,
@@ -41,11 +62,6 @@ export function MultiStateIndicator({
   const label = matched?.label ?? "Unknown";
   const color = disconnected ? "#8d8d8d" : (matched?.color ?? "#8d8d8d");
   const icon = matched?.icon;
-
-  const borderColor =
-    alarmSeverity !== "none"
-      ? ALARM_BORDER_COLORS[alarmSeverity]
-      : "transparent";
 
   const dims = SIZE_MAP[size];
 
@@ -71,7 +87,7 @@ export function MultiStateIndicator({
     <div
       className={`swapps-multi-state-indicator ${className ?? ""}`}
       role="status"
-      aria-label={`${label}${alarmSeverity !== "none" ? ` (${alarmSeverity})` : ""}`}
+      aria-label={`${label}${disconnected ? " (disconnected)" : alarmSeverity !== "none" ? ` (${alarmSeverity})` : ""}`}
       data-alarm={alarmSeverity}
       data-connected={connected}
       style={{
@@ -81,11 +97,11 @@ export function MultiStateIndicator({
         opacity: disconnected ? 0.4 : 1,
       }}
     >
+      <AlarmIndicator severity={alarmSeverity} />
       <div
         style={{
           ...shapeStyle,
           backgroundColor: color,
-          border: `2px solid ${borderColor}`,
           display: "inline-flex",
           alignItems: "center",
           justifyContent: "center",

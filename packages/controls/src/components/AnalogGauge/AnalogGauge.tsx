@@ -1,5 +1,5 @@
 import React from "react";
-import type { AlarmSeverity } from "../../types/alarm";
+import type { BaseWidgetProps } from "../../types/alarm";
 import { ALARM_COLORS } from "../../types/alarm";
 
 export interface ThresholdConfig {
@@ -9,7 +9,7 @@ export interface ThresholdConfig {
   hihi?: number;
 }
 
-export interface AnalogGaugeProps {
+export interface AnalogGaugeProps extends BaseWidgetProps {
   value: number;
   min?: number;
   max?: number;
@@ -20,9 +20,6 @@ export interface AnalogGaugeProps {
   tickCount?: number;
   thresholds?: ThresholdConfig;
   animateNeedle?: boolean;
-  alarmSeverity?: AlarmSeverity;
-  connected?: boolean;
-  className?: string;
 }
 
 function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number) {
@@ -41,6 +38,30 @@ function describeArc(
   const end = polarToCartesian(cx, cy, r, startAngle);
   const largeArc = endAngle - startAngle > 180 ? 1 : 0;
   return `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 0 ${end.x} ${end.y}`;
+}
+
+const ALARM_OK_COLOR = "#24a148";
+const ALARM_ICON_SIZE = 10;
+
+function AlarmIndicator({ severity }: { severity: string }) {
+  const active = severity !== "none";
+  const color = active
+    ? ALARM_COLORS[severity as keyof typeof ALARM_COLORS]
+    : ALARM_OK_COLOR;
+
+  return (
+    <svg
+      className="swapps-analog-gauge__alarm"
+      aria-hidden="true"
+      width={ALARM_ICON_SIZE}
+      height={ALARM_ICON_SIZE}
+      viewBox="0 0 10 10"
+      style={{ flexShrink: 0, opacity: active ? 1 : 0 }}
+      data-active={active}
+    >
+      <circle cx="5" cy="5" r="5" fill={color} />
+    </svg>
+  );
 }
 
 export function AnalogGauge({
@@ -66,13 +87,10 @@ export function AnalogGauge({
   const endAngle = startAngle + arcSpan;
 
   const clampedValue = Math.max(min, Math.min(max, value));
-  const fraction = (clampedValue - min) / (max - min);
+  const fraction = max > min ? (clampedValue - min) / (max - min) : 0;
   const needleAngle = startAngle + fraction * arcSpan;
 
   const needleEnd = polarToCartesian(cx, cy, radius - 8, needleAngle);
-
-  const alarmColor =
-    alarmSeverity !== "none" ? ALARM_COLORS[alarmSeverity] : undefined;
 
   function thresholdArc(
     fromVal: number,
@@ -162,13 +180,17 @@ export function AnalogGauge({
       aria-valuenow={clampedValue}
       aria-valuemin={min}
       aria-valuemax={max}
-      aria-label={
-        units ? `${clampedValue} ${units}` : String(clampedValue)
-      }
+      aria-label={`${disconnected ? "---" : clampedValue}${units ? ` ${units}` : ""}${disconnected ? " (disconnected)" : alarmSeverity !== "none" ? ` (${alarmSeverity})` : ""}`}
       data-alarm={alarmSeverity}
       data-connected={connected}
-      style={{ display: "inline-block", opacity: disconnected ? 0.4 : 1 }}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "4px",
+        opacity: disconnected ? 0.4 : 1,
+      }}
     >
+      <AlarmIndicator severity={alarmSeverity} />
       <svg viewBox="0 0 200 200" width="200" height="200">
         {/* Background arc */}
         <path
@@ -192,7 +214,7 @@ export function AnalogGauge({
           y1={cy}
           x2={needleEnd.x}
           y2={needleEnd.y}
-          stroke={alarmColor ?? "currentColor"}
+          stroke="currentColor"
           strokeWidth="2.5"
           strokeLinecap="round"
           style={
@@ -214,10 +236,10 @@ export function AnalogGauge({
               textAnchor="middle"
               fontSize="16"
               fontFamily="var(--cds-code-01, monospace)"
-              fill={alarmColor ?? "currentColor"}
+              fill="currentColor"
               fontWeight="600"
             >
-              {precision(clampedValue, max)}
+              {formatGaugeValue(clampedValue, max)}
             </text>
             {units && (
               <text
@@ -238,7 +260,7 @@ export function AnalogGauge({
   );
 }
 
-function precision(value: number, max: number): string {
+function formatGaugeValue(value: number, max: number): string {
   if (Math.abs(value) >= 1000 || Math.abs(max) >= 10000) {
     return value.toPrecision(4);
   }

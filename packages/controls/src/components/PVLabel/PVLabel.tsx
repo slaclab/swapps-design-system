@@ -1,5 +1,5 @@
 import React from "react";
-import type { AlarmSeverity } from "../../types/alarm";
+import type { BaseWidgetProps } from "../../types/alarm";
 import { ALARM_COLORS } from "../../types/alarm";
 
 export type DisplayFormat =
@@ -10,15 +10,12 @@ export type DisplayFormat =
   | "binary"
   | "string";
 
-export interface PVLabelProps {
+export interface PVLabelProps extends BaseWidgetProps {
   value?: number | string | null;
   units?: string;
   precision?: number;
   format?: DisplayFormat;
-  alarmSeverity?: AlarmSeverity;
-  connected?: boolean;
   showUnits?: boolean;
-  className?: string;
 }
 
 const SI_PREFIXES: [number, string][] = [
@@ -71,6 +68,30 @@ function formatDisplayValue(
   }
 }
 
+const ALARM_OK_COLOR = "#24a148";
+const ALARM_ICON_SIZE = "0.6em";
+
+function AlarmIndicator({ severity }: { severity: string }) {
+  const active = severity !== "none";
+  const color = active
+    ? ALARM_COLORS[severity as keyof typeof ALARM_COLORS]
+    : ALARM_OK_COLOR;
+
+  return (
+    <svg
+      className="swapps-pv-label__alarm"
+      aria-hidden="true"
+      width={ALARM_ICON_SIZE}
+      height={ALARM_ICON_SIZE}
+      viewBox="0 0 10 10"
+      style={{ marginRight: "0.35em", flexShrink: 0, opacity: active ? 1 : 0 }}
+      data-active={active}
+    >
+      <circle cx="5" cy="5" r="5" fill={color} />
+    </svg>
+  );
+}
+
 export function PVLabel({
   value,
   units,
@@ -86,13 +107,16 @@ export function PVLabel({
     ? "---"
     : formatDisplayValue(value, format, precision);
 
-  const color =
-    alarmSeverity !== "none" ? ALARM_COLORS[alarmSeverity] : undefined;
+  const hasAlarm = alarmSeverity !== "none";
 
   const label = [
     displayValue,
     showUnits && units ? units : null,
-    alarmSeverity !== "none" ? `(${alarmSeverity})` : null,
+    disconnected
+      ? "(disconnected)"
+      : hasAlarm
+        ? `(${alarmSeverity})`
+        : null,
   ]
     .filter(Boolean)
     .join(" ");
@@ -106,11 +130,13 @@ export function PVLabel({
       data-alarm={alarmSeverity}
       data-connected={connected}
       style={{
+        display: "inline-flex",
+        alignItems: "center",
         fontFamily: "var(--cds-code-01, monospace)",
-        color,
         opacity: disconnected ? 0.4 : 1,
       }}
     >
+      <AlarmIndicator severity={alarmSeverity} />
       {displayValue}
       {showUnits && units && (
         <span style={{ marginLeft: "0.25em", fontSize: "0.85em" }}>

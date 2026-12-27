@@ -1,9 +1,9 @@
 import React from "react";
-import type { AlarmSeverity } from "../../types/alarm";
+import type { BaseWidgetProps } from "../../types/alarm";
 import { ALARM_COLORS } from "../../types/alarm";
 import type { ThresholdConfig } from "../AnalogGauge";
 
-export interface ScaleIndicatorProps {
+export interface ScaleIndicatorProps extends BaseWidgetProps {
   value: number;
   min?: number;
   max?: number;
@@ -14,9 +14,6 @@ export interface ScaleIndicatorProps {
   tickCount?: number;
   thresholds?: ThresholdConfig;
   fillColor?: string;
-  alarmSeverity?: AlarmSeverity;
-  connected?: boolean;
-  className?: string;
 }
 
 function clamp(val: number, lo: number, hi: number): number {
@@ -56,6 +53,30 @@ function thresholdBands(
   return bands;
 }
 
+const ALARM_OK_COLOR = "#24a148";
+const ALARM_ICON_SIZE = "0.6em";
+
+function AlarmIndicator({ severity }: { severity: string }) {
+  const active = severity !== "none";
+  const color = active
+    ? ALARM_COLORS[severity as keyof typeof ALARM_COLORS]
+    : ALARM_OK_COLOR;
+
+  return (
+    <svg
+      className="swapps-scale-indicator__alarm"
+      aria-hidden="true"
+      width={ALARM_ICON_SIZE}
+      height={ALARM_ICON_SIZE}
+      viewBox="0 0 10 10"
+      style={{ flexShrink: 0, opacity: active ? 1 : 0 }}
+      data-active={active}
+    >
+      <circle cx="5" cy="5" r="5" fill={color} />
+    </svg>
+  );
+}
+
 export function ScaleIndicator({
   value,
   min = 0,
@@ -66,7 +87,7 @@ export function ScaleIndicator({
   showTicks = true,
   tickCount = 5,
   thresholds,
-  fillColor,
+  fillColor = "#0f62fe",
   alarmSeverity = "none",
   connected = true,
   className,
@@ -75,10 +96,6 @@ export function ScaleIndicator({
   const range = max - min;
   const clamped = clamp(value, min, max);
   const fraction = range > 0 ? ((clamped - min) / range) * 100 : 0;
-
-  const barColor =
-    fillColor ??
-    (alarmSeverity !== "none" ? ALARM_COLORS[alarmSeverity] : "#0f62fe");
 
   const isVertical = orientation === "vertical";
   const trackLength = "100%";
@@ -100,7 +117,7 @@ export function ScaleIndicator({
       aria-valuenow={value}
       aria-valuemin={min}
       aria-valuemax={max}
-      aria-label={`Scale indicator: ${value}${units ? ` ${units}` : ""}`}
+      aria-label={`Scale indicator: ${disconnected ? "---" : value}${units ? ` ${units}` : ""}${disconnected ? " (disconnected)" : alarmSeverity !== "none" ? ` (${alarmSeverity})` : ""}`}
       data-alarm={alarmSeverity}
       data-connected={connected}
       style={{
@@ -111,6 +128,8 @@ export function ScaleIndicator({
         opacity: disconnected ? 0.4 : 1,
       }}
     >
+      <AlarmIndicator severity={alarmSeverity} />
+
       <div
         style={{
           position: "relative",
@@ -151,7 +170,7 @@ export function ScaleIndicator({
             ...(isVertical
               ? { bottom: 0, left: 0, right: 0, height: `${fraction}%` }
               : { top: 0, bottom: 0, left: 0, width: `${fraction}%` }),
-            backgroundColor: barColor,
+            backgroundColor: fillColor,
             borderRadius: "2px",
             transition: "width 150ms, height 150ms",
           }}
@@ -173,8 +192,8 @@ export function ScaleIndicator({
             color: "#525252",
           }}
         >
-          {ticks.map((tick) => (
-            <span key={tick}>{Number.isInteger(tick) ? tick : tick.toFixed(1)}</span>
+          {ticks.map((tick, i) => (
+            <span key={i}>{Number.isInteger(tick) ? tick : tick.toFixed(1)}</span>
           ))}
         </div>
       )}

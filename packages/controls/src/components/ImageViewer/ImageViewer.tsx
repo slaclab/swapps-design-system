@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useCallback, useState } from "react";
-import type { AlarmSeverity } from "../../types/alarm";
-import { ALARM_BORDER_COLORS } from "../../types/alarm";
+import type { BaseWidgetProps } from "../../types/alarm";
+import { ALARM_COLORS } from "../../types/alarm";
 
 export interface ROI {
   x: number;
@@ -11,7 +11,7 @@ export interface ROI {
 
 type ColorMapName = "grey" | "viridis" | "inferno" | "plasma" | "jet";
 
-export interface ImageViewerProps {
+export interface ImageViewerProps extends BaseWidgetProps {
   data: number[] | Float32Array | Uint16Array;
   width: number;
   height: number;
@@ -23,9 +23,6 @@ export interface ImageViewerProps {
   enableROI?: boolean;
   onROISelect?: (roi: ROI) => void;
   maxFps?: number;
-  alarmSeverity?: AlarmSeverity;
-  connected?: boolean;
-  className?: string;
 }
 
 const COLOR_MAPS: Record<ColorMapName, (t: number) => [number, number, number]> = {
@@ -68,6 +65,30 @@ function getColorMapFn(
   };
 }
 
+const ALARM_OK_COLOR = "#24a148";
+const ALARM_ICON_SIZE = "0.6em";
+
+function AlarmIndicator({ severity }: { severity: string }) {
+  const active = severity !== "none";
+  const color = active
+    ? ALARM_COLORS[severity as keyof typeof ALARM_COLORS]
+    : ALARM_OK_COLOR;
+
+  return (
+    <svg
+      className="swapps-image-viewer__alarm"
+      aria-hidden="true"
+      width={ALARM_ICON_SIZE}
+      height={ALARM_ICON_SIZE}
+      viewBox="0 0 10 10"
+      style={{ position: "absolute", top: 4, left: 4, opacity: active ? 1 : 0, zIndex: 1 }}
+      data-active={active}
+    >
+      <circle cx="5" cy="5" r="5" fill={color} />
+    </svg>
+  );
+}
+
 export function ImageViewer({
   data,
   width,
@@ -90,12 +111,7 @@ export function ImageViewer({
 
   const disconnected = !connected || alarmSeverity === "disconnected";
 
-  const borderColor =
-    alarmSeverity !== "none"
-      ? ALARM_BORDER_COLORS[alarmSeverity]
-      : "transparent";
-
-  const render = useCallback(() => {
+  const renderCanvas = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -139,8 +155,8 @@ export function ImageViewer({
   }, [data, width, height, colorMap, intensityRange, maxFps]);
 
   useEffect(() => {
-    render();
-  }, [render]);
+    renderCanvas();
+  }, [renderCanvas]);
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -164,11 +180,11 @@ export function ImageViewer({
       style={{
         display: "inline-block",
         position: "relative",
-        border: `2px solid ${borderColor}`,
         borderRadius: "4px",
         opacity: disconnected ? 0.4 : 1,
       }}
     >
+      <AlarmIndicator severity={alarmSeverity} />
       <canvas
         ref={canvasRef}
         width={width}
@@ -181,7 +197,7 @@ export function ImageViewer({
         }}
         onMouseMove={handleMouseMove}
         onMouseLeave={() => setCrosshairPos(null)}
-        aria-label={`Image: ${width}×${height} pixels`}
+        aria-label={`Image: ${width}×${height} pixels${disconnected ? " (disconnected)" : alarmSeverity !== "none" ? ` (${alarmSeverity})` : ""}`}
         role="img"
       />
       {showCrosshair && crosshairPos && (

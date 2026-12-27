@@ -32,22 +32,25 @@ function formatValue(value: unknown, precision: number): string {
   return String(value);
 }
 
-function SeverityBadge({ severity }: { severity?: AlarmSeverity }) {
-  if (!severity || severity === "none") return null;
+const ALARM_OK_COLOR = "#24a148";
+
+function AlarmPip({ severity }: { severity?: AlarmSeverity }) {
+  const active = severity !== undefined && severity !== "none";
+  const color = active
+    ? ALARM_COLORS[severity as keyof typeof ALARM_COLORS]
+    : ALARM_OK_COLOR;
+
   return (
-    <span
-      style={{
-        display: "inline-block",
-        padding: "2px 8px",
-        borderRadius: "10px",
-        fontSize: "0.75rem",
-        fontWeight: 500,
-        backgroundColor: ALARM_COLORS[severity],
-        color: severity === "minor" ? "#161616" : "#fff",
-      }}
+    <svg
+      aria-hidden="true"
+      width="10"
+      height="10"
+      viewBox="0 0 10 10"
+      style={{ verticalAlign: "middle", opacity: active ? 1 : 0 }}
+      data-active={active}
     >
-      {severity}
-    </span>
+      <circle cx="5" cy="5" r="5" fill={color} />
+    </svg>
   );
 }
 
@@ -55,7 +58,7 @@ const COLUMN_HEADERS: Record<string, string> = {
   label: "Name",
   value: "Value",
   units: "Units",
-  severity: "Severity",
+  severity: "Alarm",
   status: "Status",
 };
 
@@ -109,13 +112,10 @@ export function PVTable({
           <span
             style={{
               fontFamily: "var(--cds-code-01, monospace)",
-              color: row.alarmSeverity && row.alarmSeverity !== "none"
-                ? ALARM_COLORS[row.alarmSeverity]
-                : undefined,
-              opacity: disconnected ? 0.5 : 1,
+              opacity: disconnected ? 0.4 : 1,
             }}
           >
-            {formatValue(row.value, row.precision ?? precision)}
+            {disconnected ? "---" : formatValue(row.value, row.precision ?? precision)}
           </span>
         );
       case "units":
@@ -123,7 +123,14 @@ export function PVTable({
           <span style={{ opacity: 0.7 }}>{row.units ?? ""}</span>
         );
       case "severity":
-        return <SeverityBadge severity={row.alarmSeverity} />;
+        return (
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+            <AlarmPip severity={row.alarmSeverity} />
+            {row.alarmSeverity && row.alarmSeverity !== "none" && (
+              <span style={{ fontSize: "0.75rem" }}>{row.alarmSeverity}</span>
+            )}
+          </span>
+        );
       case "status":
         return disconnected ? "Disconnected" : "Connected";
       default:
