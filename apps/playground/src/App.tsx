@@ -17,6 +17,7 @@ import ImageViewerDemo from "./demos/ImageViewerDemo";
 import PVTableDemo from "./demos/PVTableDemo";
 import EmbeddedDisplayDemo from "./demos/EmbeddedDisplayDemo";
 import TemplateRepeaterDemo from "./demos/TemplateRepeaterDemo";
+import SWAPPSChartDemo from "./demos/SWAPPSChartDemo";
 import "./App.css";
 
 const demos = [
@@ -32,6 +33,7 @@ const demos = [
   { id: "pv-table", label: "PVTable", component: PVTableDemo },
   { id: "embedded-display", label: "EmbeddedDisplay", component: EmbeddedDisplayDemo },
   { id: "template-repeater", label: "TemplateRepeater", component: TemplateRepeaterDemo },
+  { id: "swapps-chart", label: "SWAPPSChart", component: SWAPPSChartDemo },
 ] as const;
 
 type DemoId = (typeof demos)[number]["id"];
