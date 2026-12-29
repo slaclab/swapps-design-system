@@ -4,20 +4,14 @@ export interface FormulaSeriesConfig {
   dashStyle?: "dashed" | "dotted" | "solid";
 }
 
-export function formulaSeriesConfig(config: FormulaSeriesConfig): {
-  name: string;
-  type: "line";
-  data: [number, number][];
-  showSymbol: boolean;
-  lineStyle: { type: string };
-} {
+export function formulaSeriesConfig(config: FormulaSeriesConfig) {
   return {
     name: config.name,
-    type: "line",
+    type: "line" as const,
     data: config.data,
     showSymbol: false,
     lineStyle: {
-      type: config.dashStyle ?? "dashed",
+      type: (config.dashStyle ?? "dashed") as "dashed" | "dotted" | "solid",
     },
   };
 }

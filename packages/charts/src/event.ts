@@ -51,7 +51,7 @@ export function eventOption(
       symbolSize,
       label: {
         show: true,
-        position: "top",
+        position: "top" as const,
         formatter: (params: { dataIndex: number }) =>
           events[params.dataIndex]?.label ?? "",
         color: theme.textPrimary,

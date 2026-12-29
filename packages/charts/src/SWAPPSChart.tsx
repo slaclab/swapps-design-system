@@ -109,7 +109,7 @@ export const SWAPPSChart = forwardRef<HTMLDivElement, SWAPPSChartProps>(
     return (
       <div
         ref={ref}
-        className={`swapps-chart ${className ?? ""}`}
+        className={className ? `swapps-chart ${className}` : "swapps-chart"}
         role={ariaLabel ? "img" : undefined}
         aria-label={ariaLabel}
       >

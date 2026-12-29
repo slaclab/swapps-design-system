@@ -35,14 +35,26 @@ export function archiverOption(
 
     if (s.bands && s.bands.length > 0) {
       echartsSeriesList.push({
-        name: `${s.name} (range)`,
+        name: `${s.name} (lower)`,
         type: "line",
-        data: s.bands.map(([ts, min, max]) => [ts, min, max]),
+        data: s.bands.map(([ts, min]) => [ts, min]),
+        showSymbol: false,
+        lineStyle: { width: 0 },
+        areaStyle: { opacity: 0 },
+        stack: `${s.name}-band`,
+        silent: true,
+        tooltip: { show: false },
+      });
+      echartsSeriesList.push({
+        name: `${s.name} (upper)`,
+        type: "line",
+        data: s.bands.map(([ts, min, max]) => [ts, max - min]),
         showSymbol: false,
         lineStyle: { width: 0 },
         areaStyle: { opacity: 0.15 },
-        encode: { x: 0, y: [1, 2] },
+        stack: `${s.name}-band`,
         silent: true,
+        tooltip: { show: false },
       });
     }
   }
