@@ -29,6 +29,9 @@ jobs:
       - name: Build UI package
         run: pnpm build:ui
 
+      - name: Build Charts package
+        run: pnpm build:charts
+
       - name: Build Controls package
         run: pnpm build:controls
 

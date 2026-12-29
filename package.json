@@ -10,10 +10,12 @@
     "dev:playground": "pnpm --filter playground dev",
     "build:docs": "pnpm build:controls && pnpm --filter docs build",
     "build:ui": "pnpm --filter @swapps/ui build",
+    "build:charts": "pnpm --filter @swapps/charts build",
     "build:controls": "pnpm --filter @swapps/controls build",
-    "test": "pnpm --filter @swapps/ui test",
+    "test": "pnpm --filter @swapps/ui test && pnpm --filter @swapps/controls test && pnpm --filter @swapps/charts test",
+    "test:charts": "pnpm --filter @swapps/charts test",
     "typecheck": "pnpm -r run typecheck",
-    "build": "pnpm build:ui && pnpm build:controls && pnpm build:docs",
+    "build": "pnpm build:ui && pnpm build:charts && pnpm build:controls && pnpm build:docs",
     "clean": "pnpm -r run clean"
   }
 }
